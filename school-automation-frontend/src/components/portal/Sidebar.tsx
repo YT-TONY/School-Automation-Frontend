@@ -12,12 +12,13 @@ import {
   LayoutDashboard,
   Users,
   BookOpenCheck,
-  FileSpreadsheet,
   CreditCard,
   BedDouble,
   Settings,
   LogOut,
   X,
+  Megaphone,
+  FileText,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -47,34 +48,42 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
       roles: ['SCHOOL_ADMIN', 'PRINCIPAL', 'VICE_PRINCIPAL_ADMIN', 'FORM_TEACHER'],
     },
     {
-      label: 'Score Entry',
-      href: '/academic/score-entry',
+      label: 'Academic Results',
+      href: '/academic/results',
       icon: BookOpenCheck,
       roles: ['SCHOOL_ADMIN', 'PRINCIPAL', 'VICE_PRINCIPAL_ACADEMIC', 'TEACHER', 'FORM_TEACHER'],
     },
     {
-      label: 'Class Broadsheet',
-      href: '/academic/broadsheet',
-      icon: FileSpreadsheet,
-      roles: ['SCHOOL_ADMIN', 'PRINCIPAL', 'VICE_PRINCIPAL_ACADEMIC', 'FORM_TEACHER'],
+      label: 'Report Cards',
+      href: '/check-result',
+      icon: FileText,
+      roles: ['PARENT', 'STUDENT'],
     },
     {
-      label: 'Fees & Receipts',
+      label: 'Fees & Payments',
       href: '/fees',
       icon: CreditCard,
       roles: ['SCHOOL_ADMIN', 'PRINCIPAL', 'VICE_PRINCIPAL_ADMIN', 'PARENT', 'STUDENT'],
     },
     {
+      label: 'Announcements',
+      href: '/announcements',
+      icon: Megaphone,
+      roles: ['ALL'],
+    },
+    {
       label: 'Hostels & Bedspaces',
-      href: '/hostels',
+      href: '',
       icon: BedDouble,
       roles: ['SCHOOL_ADMIN', 'PRINCIPAL', 'VICE_PRINCIPAL_ADMIN'],
+      disabled: true,
     },
     {
       label: 'Portal Settings',
-      href: '/admin/settings',
+      href: '',
       icon: Settings,
       roles: ['SCHOOL_ADMIN', 'PRINCIPAL'],
+      disabled: true,
     },
   ];
 
@@ -115,17 +124,33 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
       <nav className="flex-1 overflow-y-auto p-3.5 space-y-1">
         {visibleItems.map((item) => {
           const Icon = item.icon;
-          const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const isDisabled = 'disabled' in item && item.disabled;
+          const isActive = !isDisabled && (pathname === item.href || pathname.startsWith(`${item.href}/`));
+          const className = `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+            isActive
+              ? 'bg-primary text-textOnPrimary shadow-xs'
+              : isDisabled
+                ? 'cursor-not-allowed text-slate-400'
+                : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+          }`;
+
+          if (isDisabled) {
+            return (
+              <div key={item.label} aria-disabled="true" title="This section is not available yet" className={className}>
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{item.label}</span>
+                <span className="ml-auto text-[9px] font-medium uppercase tracking-wide">Soon</span>
+              </div>
+            );
+          }
+
           return (
             <Link
               key={item.href}
               href={item.href}
               onClick={onCloseMobile}
-              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                isActive
-                  ? 'bg-primary text-textOnPrimary shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
-              }`}
+              aria-current={isActive ? 'page' : undefined}
+              className={className}
             >
               <Icon className="w-4 h-4 shrink-0" />
               <span>{item.label}</span>

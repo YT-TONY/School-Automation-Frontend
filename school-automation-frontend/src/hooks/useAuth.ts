@@ -17,6 +17,7 @@ export interface AuthSession {
 }
 
 const AUTH_CHANGE_EVENT = 'auth-session-change';
+const SERVER_SNAPSHOT = '__SERVER_SNAPSHOT__';
 
 function notifyAuthChange() {
   if (typeof window !== 'undefined') {
@@ -42,7 +43,7 @@ function getSnapshot(): string {
 }
 
 function getServerSnapshot(): string {
-  return '';
+  return SERVER_SNAPSHOT;
 }
 
 export function useAuth() {
@@ -51,7 +52,7 @@ export function useAuth() {
   let token: string | null = null;
   let user: AuthUser | null = null;
 
-  if (raw) {
+  if (raw && raw !== SERVER_SNAPSHOT) {
     const [storedToken, storedUser] = raw.split(':::');
     if (storedToken) token = storedToken;
     if (storedUser) {
@@ -78,6 +79,7 @@ export function useAuth() {
   return {
     token,
     user,
+    isReady: raw !== SERVER_SNAPSHOT,
     isAuthenticated: !!token,
     login,
     logout,

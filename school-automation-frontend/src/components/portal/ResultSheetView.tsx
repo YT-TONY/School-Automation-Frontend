@@ -13,22 +13,26 @@ import { Download, RotateCcw, Award, CheckCircle2 } from 'lucide-react';
 
 export const ResultSheetView: React.FC<{
   resultData: StudentResultResponse;
+  pinCode: string;
   onReset: () => void;
-}> = ({ resultData, onReset }) => {
+}> = ({ resultData, pinCode, onReset }) => {
   const { branding } = useSchoolTheme();
   const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const handleDownloadPdf = async () => {
     setIsDownloading(true);
+    setDownloadError(null);
     try {
       await resultService.downloadResultPdf({
         admission_number: resultData.student.admission_number,
         session: resultData.session,
         term: resultData.term,
-        pin_code: 'VERIFIED_SESSION',
+        pin_code: pinCode,
       });
-    } catch {
-      alert('Unable to generate vector PDF stream. Please try again.');
+    } catch (error: unknown) {
+      const responseError = error as { response?: { data?: { detail?: string } } };
+      setDownloadError(responseError.response?.data?.detail || 'Unable to download this report card. Please try again.');
     } finally {
       setIsDownloading(false);
     }
@@ -41,7 +45,7 @@ export const ResultSheetView: React.FC<{
           <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5" /> Authenticated Academic Record
           </span>
-          <h2 className="text-xl font-bold text-slate-900 mt-1">Terminal Assessment Sheet</h2>
+          <h2 className="text-xl font-bold text-slate-900 mt-1">Termly Report Card</h2>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={onReset}>
@@ -52,6 +56,12 @@ export const ResultSheetView: React.FC<{
           </Button>
         </div>
       </div>
+
+      {downloadError && (
+        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+          {downloadError}
+        </div>
+      )}
 
       <Card className="p-6 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row items-center justify-between border-b border-slate-100 pb-6 gap-4">
@@ -68,7 +78,7 @@ export const ResultSheetView: React.FC<{
               <h3 className="text-lg font-bold text-slate-900 uppercase tracking-tight">{branding.schoolName}</h3>
               <p className="text-xs text-slate-500 font-medium">{branding.motto}</p>
               <p className="text-xs text-primary font-semibold mt-1">
-                {resultData.term} TERM EXAMINATION REPORT ({resultData.session})
+                {resultData.term} TERM REPORT CARD ({resultData.session})
               </p>
             </div>
           </div>
@@ -112,9 +122,9 @@ export const ResultSheetView: React.FC<{
             <thead>
               <tr className="border-b border-slate-200 text-slate-400 font-semibold uppercase">
                 <th className="py-2.5">Subject</th>
-                <th className="py-2.5 text-center">CA (40)</th>
-                <th className="py-2.5 text-center">Exam (60)</th>
-                <th className="py-2.5 text-center">Total (100)</th>
+                <th className="py-2.5 text-center">Class assessment</th>
+                <th className="py-2.5 text-center">Exam</th>
+                <th className="py-2.5 text-center">Total</th>
                 <th className="py-2.5 text-center">Grade</th>
                 <th className="py-2.5">Remark</th>
               </tr>

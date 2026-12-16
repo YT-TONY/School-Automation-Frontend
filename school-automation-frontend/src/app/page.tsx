@@ -1,196 +1,293 @@
-// src/app/page.tsx
 'use client';
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { ArrowRight, BookOpen, CheckCircle2, ShieldCheck, Users } from 'lucide-react';
 import { useSchoolTheme } from '@/hooks/useSchoolTheme';
-import { Button } from '@/components/ui/Button';
-import { IntroActionRail } from '@/components/intro/IntroActionRail';
-import { HeroSlider } from '@/components/intro/HeroSlider';
-import { WhyUsSection } from '@/components/intro/WhyUsSection';
 import { QuickResultModal } from '@/components/intro/QuickResultModal';
-import { getMotifPatternSvg } from '@/utils/motifEngine';
-import { ArrowRight, Phone, Mail, MapPin } from 'lucide-react';
+
+const FALLBACK_IMAGE =
+  'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&q=80&w=1600';
 
 export default function DynamicHomePage() {
   const router = useRouter();
-  const { branding, isLoading, isTier1 } = useSchoolTheme();
+  const { branding, admissionsConfig, isLoading, isTier1 } = useSchoolTheme();
   const [isQuickResultOpen, setIsQuickResultOpen] = useState(false);
+  const [showConfiguredSample, setShowConfiguredSample] = useState(false);
 
   useEffect(() => {
     if (!isLoading && !branding.hasIntroWebsite) {
-      if (isTier1) {
-        router.replace('/check-result');
-      } else {
-        router.replace('/login');
-      }
+      router.replace(isTier1 ? '/check-result' : '/login');
     }
   }, [isLoading, branding.hasIntroWebsite, isTier1, router]);
 
   if (isLoading || !branding.hasIntroWebsite) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="w-7 h-7 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
-  const config = branding.introConfig || {
-    heroTitle: 'Excellence in Character & Knowledge',
-    heroSubtitle: 'Nurturing future leaders through holistic academic and moral formation.',
-    heroImage: 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&q=80&w=1600',
+  const intro = branding.introConfig || {
+    heroTitle: 'A Welcoming Place to Learn, Grow, and Belong',
+    heroSubtitle:
+      'Share your school’s introduction, learning approach, and commitment to working in partnership with families.',
+    heroImage: FALLBACK_IMAGE,
     overviewStory: {
-      title: `Why ${branding.schoolName}?`,
-      body: `${branding.schoolName} provides a serene, academically rigorous, and spiritually grounding environment designed to empower primary and secondary school students. Our dual emphasis on technological aptitude and foundational discipline equips students to thrive in higher learning institutions globally.`,
-      storyImage: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&q=80&w=1200',
+      title: 'A community built around learning',
+      body: 'Introduce your school’s story, teaching philosophy, and student experience to prospective families.',
+      storyImage: FALLBACK_IMAGE,
     },
     featureCards: [],
-    contactEmail: 'admissions@school.edu.ng',
-    contactPhone: '+234 803 123 4567',
-    address: 'Plot 4, Educational Corridor, Off Main Expressway',
+    contactEmail: '',
+    contactPhone: '',
+    address: '',
   };
-
-  const patternSvg = getMotifPatternSvg(branding.motif || 'collegiate-stripe', '#FFFFFF');
+  const samplePreview = process.env.NODE_ENV === 'development' && showConfiguredSample;
+  const schoolName = samplePreview ? 'Greenfield Academy, Abuja' : branding.schoolName;
+  const motto = samplePreview ? 'Knowledge, Integrity, Service' : branding.motto;
+  const heroTitle = samplePreview ? 'Preparing Thoughtful Learners for a Changing World' : intro.heroTitle;
+  const heroSubtitle = samplePreview
+    ? 'A welcoming learning community focused on strong foundations, student wellbeing, and partnership with families.'
+    : intro.heroSubtitle;
+  const storyTitle = samplePreview ? 'Why families choose our community' : intro.overviewStory.title;
+  const storyBody = samplePreview
+    ? 'Families choose our school for attentive teaching, a supportive learning environment, and clear communication between home and school.'
+    : intro.overviewStory.body;
+  const address = samplePreview ? '14 Nile Street, Maitama, Abuja, Nigeria' : intro.address;
+  const email = samplePreview ? 'admissions@example.edu.ng' : intro.contactEmail;
+  const phone = samplePreview ? '+234 800 000 0000' : intro.contactPhone;
+  const configuredFeatures = intro.featureCards?.length
+    ? intro.featureCards
+    : [
+        { title: 'Academic learning', description: 'Explore the learning programmes and academic approach offered by the school.' },
+        { title: 'Student development', description: 'Discover the activities and opportunities that support student growth.' },
+        { title: 'School community', description: 'Learn how the school works in partnership with students and families.' },
+        { title: 'Our values', description: 'Read about the principles that shape everyday life in the school.' },
+      ];
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-slate-50/60">
-      {/* Top Header */}
-      <header className="border-b border-slate-200/80 bg-white/95 backdrop-blur sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-3.5">
-            <Image
-              src={branding.logoUrl || '/watermarks/default_crest_watermark.svg'}
-              alt={branding.schoolName}
-              width={48}
-              height={48}
-              className="h-12 w-12 object-contain"
-              unoptimized
-            />
-            <div>
-              <h1 className="font-bold text-slate-900 text-lg leading-tight uppercase tracking-tight">
-                {branding.schoolName}
-              </h1>
-              {branding.motto && <p className="text-xs text-slate-500 font-medium">{branding.motto}</p>}
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      {process.env.NODE_ENV === 'development' && (
+        <div className="border-b border-slate-200 bg-slate-100 px-4 py-2">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-slate-600">White-label school website • Development preview</span>
+            <div className="flex items-center gap-2" aria-label="Template preview state">
+              <button
+                type="button"
+                onClick={() => setShowConfiguredSample(false)}
+                className={`rounded-full px-3 py-1 font-semibold ${!showConfiguredSample ? 'bg-primary text-white' : 'border border-slate-300 bg-white text-slate-600'}`}
+              >
+                Tenant branding
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowConfiguredSample(true)}
+                className={`rounded-full px-3 py-1 font-semibold ${showConfiguredSample ? 'bg-primary text-white' : 'border border-slate-300 bg-white text-slate-600'}`}
+              >
+                Sample branding
+              </button>
             </div>
           </div>
+        </div>
+      )}
 
-          <div className="flex items-center gap-3">
-            <Button variant="outline" size="sm" onClick={() => setIsQuickResultOpen(true)}>
-              Check Result
-            </Button>
-            <Link href="/buy-pin">
-              <Button size="sm">Buy Scratch PIN</Button>
-            </Link>
-          </div>
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
+        <div className="mx-auto flex min-h-20 max-w-6xl items-center justify-between gap-4">
+          <Link href="/" className="flex min-w-0 items-center gap-3" aria-label={`${schoolName} home`}>
+            <Image
+              src={branding.logoUrl || '/watermarks/default_crest_watermark.svg'}
+              alt={`${schoolName} crest`}
+              width={44}
+              height={44}
+              className="h-11 w-11 shrink-0 rounded-md border border-slate-200 object-contain p-1"
+              unoptimized
+            />
+            <span className="min-w-0">
+              <span className="block truncate text-sm font-bold tracking-tight sm:text-base">{schoolName}</span>
+              <span className="block truncate text-xs text-slate-500">{motto}</span>
+            </span>
+          </Link>
+          <nav className="hidden items-center gap-5 text-xs font-semibold text-slate-600 lg:flex" aria-label="School navigation">
+            <a href="#home" className="hover:text-primary">Home</a>
+            <a href="#about" className="hover:text-primary">About</a>
+            <a href="#admissions" className="hover:text-primary">Admissions</a>
+            <a href="#news" className="hover:text-primary">News & Events</a>
+            <a href="#contact" className="hover:text-primary">Contact</a>
+          </nav>
+          <Link href="/login" className="shrink-0 rounded-lg bg-primary px-4 py-2.5 text-xs font-bold text-white transition hover:opacity-90">
+            Portal Login
+          </Link>
         </div>
       </header>
 
-      {/* Hero Banner Section */}
-      <HeroSlider
-        title={config.heroTitle}
-        subtitle={config.heroSubtitle}
-        imageUrl={config.heroImage}
-      />
-
-      {/* Main 2-Column Content Layout */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-12 flex flex-col lg:flex-row gap-8 w-full">
-        {/* Left Action Rail */}
-        <IntroActionRail onOpenQuickResult={() => setIsQuickResultOpen(true)} />
-
-        {/* Right Editorial Canvas */}
-        <div className="flex-1 space-y-10 min-w-0">
-          <WhyUsSection
-            schoolName={branding.schoolName}
-            title={config.overviewStory.title}
-            body={config.overviewStory.body}
-            storyImage={config.overviewStory.storyImage}
-          />
-        </div>
-      </main>
-
-      {/* Full-Width Ribbon CTA with Brand Motif */}
-      <section
-        className="relative overflow-hidden py-10 px-4 text-textOnPrimary text-center"
-        style={{ backgroundColor: 'var(--color-primary)' }}
-      >
-        <div
-          className="absolute inset-0 opacity-[0.08] pointer-events-none"
-          style={{
-            backgroundImage: `url("${patternSvg}")`,
-            backgroundRepeat: 'repeat',
-            backgroundSize: '40px 40px',
-          }}
-        />
-        <div className="relative z-10 max-w-4xl mx-auto space-y-4">
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Schedule a Visit to {branding.schoolName}
-          </h2>
-          <p className="text-xs sm:text-sm text-textOnPrimary/85 max-w-xl mx-auto leading-relaxed">
-            Experience our academic facilities, meet the principal, and tour our laboratories first-hand.
-          </p>
-          <div className="pt-2">
-            <Link href="/contact">
-              <Button
-                variant="secondary"
-                size="md"
-                className="bg-white text-slate-900 hover:bg-slate-100 border-none shadow-md"
-              >
-                Contact Admissions Desk <ArrowRight className="w-4 h-4" />
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Institutional Footer */}
-      <footer className="bg-slate-900 text-slate-400 py-12 px-4 sm:px-6 border-t border-slate-800 text-xs">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
+      <main id="home">
+        <section className="border-b border-slate-200 bg-white px-4 py-12 sm:px-6 sm:py-16">
+          <div className="mx-auto grid max-w-6xl items-center gap-9 lg:grid-cols-2">
+            <div>
+              <span className="inline-flex rounded-full bg-primarySubtle px-3 py-1 text-[11px] font-bold text-primary">
+                {admissionsConfig.academicSession} Academic Session
+              </span>
+              <h1 className="mt-5 max-w-xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+                {heroTitle}
+              </h1>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-slate-600">{heroSubtitle}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href="/admissions" className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-xs font-bold text-white hover:opacity-90">
+                  Explore Admissions <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link href="/login" className="rounded-lg border border-slate-300 bg-white px-5 py-3 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                  Portal Login
+                </Link>
+              </div>
+            </div>
+            <div className="relative h-64 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 sm:h-80">
               <Image
-                src={branding.logoUrl || '/watermarks/default_crest_watermark.svg'}
-                alt={branding.schoolName}
-                width={36}
-                height={36}
-                className="h-9 w-9 object-contain brightness-200"
+                src={intro.heroImage || FALLBACK_IMAGE}
+                alt={`${schoolName} campus`}
+                fill
+                className="object-cover"
+                priority
                 unoptimized
               />
-              <span className="font-bold text-white uppercase tracking-tight">{branding.schoolName}</span>
             </div>
-            <p className="text-slate-400 leading-relaxed">{branding.motto}</p>
           </div>
+        </section>
 
+        <section aria-label="Quick portal services" className="px-4 py-8 sm:px-6">
+          <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-3">
+            <Link href="/login" className="flex gap-4 rounded-xl border border-slate-200 bg-white p-5 transition hover:border-primary">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primarySubtle text-primary"><Users className="h-5 w-5" /></span>
+              <span><span className="block text-sm font-bold">Portal login</span><span className="mt-1 block text-xs leading-5 text-slate-500">Sign in for students, parents, teachers, and school staff.</span></span>
+            </Link>
+            <button type="button" onClick={() => setIsQuickResultOpen(true)} className="flex gap-4 rounded-xl border border-slate-200 bg-white p-5 text-left transition hover:border-primary">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700"><CheckCircle2 className="h-5 w-5" /></span>
+              <span><span className="block text-sm font-bold">Check term results</span><span className="mt-1 block text-xs leading-5 text-slate-500">Verify and view an academic report using a result PIN.</span></span>
+            </button>
+            <Link href="/buy-pin" className="flex gap-4 rounded-xl border border-slate-200 bg-white p-5 transition hover:border-primary">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700"><BookOpen className="h-5 w-5" /></span>
+              <span><span className="block text-sm font-bold">Purchase result PIN</span><span className="mt-1 block text-xs leading-5 text-slate-500">Purchase a result-checking PIN through the available payment flow.</span></span>
+            </Link>
+          </div>
+        </section>
+
+        <section id="about" className="border-y border-slate-200 bg-white px-4 py-12 sm:px-6 sm:py-14">
+          <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-2">
+            <div className="relative h-64 overflow-hidden rounded-2xl bg-slate-100 sm:h-72">
+              <Image src={intro.overviewStory.storyImage || FALLBACK_IMAGE} alt={`${schoolName} learning community`} fill className="object-cover" unoptimized />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-primary">About our school</p>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{storyTitle}</h2>
+              <p className="mt-4 text-sm leading-7 text-slate-600">{storyBody}</p>
+              <Link href="/admissions" className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-primary hover:underline">
+                Read our admissions guide <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="px-4 py-12 sm:px-6 sm:py-14">
+          <div className="mx-auto max-w-6xl">
+            <p className="text-xs font-bold uppercase tracking-wider text-primary">Campus & learning</p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight">Highlights across academics and student life</h2>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {configuredFeatures.slice(0, 4).map((feature, index) => {
+                const FeatureIcon = [BookOpen, Users, ShieldCheck, CheckCircle2][index];
+                return (
+                  <article key={`${feature.title}-${index}`} className="rounded-xl border border-slate-200 bg-white p-5">
+                    <FeatureIcon className="h-5 w-5 text-primary" />
+                    <h3 className="mt-4 text-sm font-bold">{feature.title}</h3>
+                    <p className="mt-2 text-xs leading-5 text-slate-600">{feature.description}</p>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <section id="admissions" className="border-y border-amber-200 bg-amber-50/60 px-4 py-12 sm:px-6 sm:py-14">
+          <div className="mx-auto grid max-w-6xl items-center gap-6 lg:grid-cols-5">
+            <div className="lg:col-span-3">
+              <p className="text-xs font-bold uppercase tracking-wider text-primary">Admissions</p>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight">Simple steps to join the next intake</h2>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
+                Review admission requirements, estimate fees, and book an entrance assessment through the admissions page.
+              </p>
+              <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                {admissionsConfig.steps.slice(0, 3).map((step) => (
+                  <div key={step.stepNumber} className="rounded-xl border border-amber-200 bg-white p-4">
+                    <span className="text-[11px] font-bold text-primary">STEP {step.stepNumber}</span>
+                    <h3 className="mt-1 text-xs font-bold">{step.title}</h3>
+                    <p className="mt-2 text-[11px] leading-5 text-slate-600">{step.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 lg:col-span-2">
+              <h3 className="text-lg font-bold">Ready to apply?</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">Explore the admission process or contact the school for guidance.</p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link href="/admissions" className="rounded-lg bg-primary px-4 py-2.5 text-xs font-bold text-white hover:opacity-90">Start application</Link>
+                <Link href="/contact" className="rounded-lg border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50">Contact admissions</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="news" className="px-4 py-12 sm:px-6 sm:py-14">
+          <div className="mx-auto max-w-6xl">
+            <p className="text-xs font-bold uppercase tracking-wider text-primary">Community updates</p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight">News & upcoming events</h2>
+            <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
+              <CheckCircle2 className="mx-auto h-7 w-7 text-slate-400" />
+              <h3 className="mt-3 text-sm font-bold">No announcements published yet</h3>
+              <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-slate-500">
+                School announcements and upcoming events will appear here when they are published by the school.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="contact" className="bg-white px-4 py-10 sm:px-6">
+          <div className="mx-auto flex max-w-6xl flex-col justify-between gap-5 rounded-2xl bg-primary p-6 text-white sm:p-8 lg:flex-row lg:items-center">
+            <div>
+              <h2 className="text-xl font-bold sm:text-2xl">Visit our campus or speak with admissions</h2>
+              <p className="mt-2 text-xs leading-6 text-white/80">{[address, email, phone].filter(Boolean).join(' • ') || 'Contact details will be provided by your school.'}</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              {email && <a href={`mailto:${email}`} className="rounded-lg bg-white px-4 py-2.5 text-xs font-bold text-slate-900 hover:bg-slate-100">Contact admissions</a>}
+              {phone && <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="rounded-lg border border-white/40 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/10">Call the school</a>}
+              {!email && !phone && <Link href="/contact" className="rounded-lg bg-white px-4 py-2.5 text-xs font-bold text-slate-900">Contact the school</Link>}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-slate-200 bg-white px-4 py-9 sm:px-6">
+        <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-3">
           <div>
-            <h4 className="font-bold text-white uppercase tracking-wider text-[11px] mb-3">Portal Services</h4>
-            <ul className="space-y-2">
-              <li><Link href="/check-result" className="hover:text-white transition-colors">Check Academic Result</Link></li>
-              <li><Link href="/buy-pin" className="hover:text-white transition-colors">Buy Scratch Card PIN</Link></li>
-              <li><Link href="/login" className="hover:text-white transition-colors">Student & Staff Login</Link></li>
-            </ul>
+            <p className="font-bold">{schoolName}</p>
+            <p className="mt-2 text-xs leading-5 text-slate-500">{address || motto}</p>
           </div>
-
-          <div>
-            <h4 className="font-bold text-white uppercase tracking-wider text-[11px] mb-3">Admissions & Info</h4>
-            <ul className="space-y-2">
-              <li><Link href="/about" className="hover:text-white transition-colors">History & Mission</Link></li>
-              <li><Link href="/admissions" className="hover:text-white transition-colors">Fees Calculator & Assessment</Link></li>
-              <li><Link href="/contact" className="hover:text-white transition-colors">Directions & Campus Visits</Link></li>
-            </ul>
+          <div className="space-y-2 text-xs">
+            <p className="font-bold">Portal services</p>
+            <Link href="/login" className="block text-slate-500 hover:text-primary">Portal login</Link>
+            <button type="button" onClick={() => setIsQuickResultOpen(true)} className="block text-left text-slate-500 hover:text-primary">Check term results</button>
+            <Link href="/buy-pin" className="block text-slate-500 hover:text-primary">Purchase result PIN</Link>
           </div>
-
-          <div className="space-y-2">
-            <h4 className="font-bold text-white uppercase tracking-wider text-[11px] mb-3">Contact</h4>
-            <p className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 shrink-0 text-slate-500" /> {config.address}</p>
-            <p className="flex items-center gap-2"><Phone className="w-3.5 h-3.5 shrink-0 text-slate-500" /> {config.contactPhone}</p>
-            <p className="flex items-center gap-2"><Mail className="w-3.5 h-3.5 shrink-0 text-slate-500" /> {config.contactEmail}</p>
+          <div className="space-y-2 text-xs">
+            <p className="font-bold">School information</p>
+            <a href="#about" className="block text-slate-500 hover:text-primary">About us</a>
+            <Link href="/admissions" className="block text-slate-500 hover:text-primary">Admissions</Link>
+            <a href="#contact" className="block text-slate-500 hover:text-primary">Contact & visit</a>
           </div>
         </div>
-
-        <div className="max-w-7xl mx-auto pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
-          <p>© {new Date().getFullYear()} {branding.schoolName}. All rights reserved.</p>
-          <p>Powered by Multi-Tenant School Automation Platform OS.</p>
+        <div className="mx-auto mt-7 max-w-6xl border-t border-slate-200 pt-5 text-[11px] text-slate-500">
+          © {new Date().getFullYear()} {schoolName}. All rights reserved.
         </div>
       </footer>
 

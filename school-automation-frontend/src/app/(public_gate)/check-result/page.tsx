@@ -52,6 +52,7 @@ export default function CheckResultPage() {
       <div className="max-w-4xl mx-auto px-4 py-8">
         <ResultSheetView
           resultData={resultData}
+          pinCode={pinCode.trim()}
           onReset={() => {
             setResultData(null);
             setPinCode('');
