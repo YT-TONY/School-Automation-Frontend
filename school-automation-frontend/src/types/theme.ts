@@ -75,7 +75,10 @@ export interface IntroSiteConfig {
   contactEmail: string;
   contactPhone: string;
   address: string;
+
 }
+
+export type LoginHeroMode = 'hybrid' | 'bespoke-svg' | 'campus-photo';
 
 export interface SchoolBranding {
   schoolName: string;
@@ -90,6 +93,11 @@ export interface SchoolBranding {
   minimumPaymentPercentage?: number;
   introConfig?: IntroSiteConfig;
   admissionsConfig?: AdmissionsConfig;
+  loginHeroMode?: LoginHeroMode;
+  loginShowcaseSvg?: string;       // Optional custom SVG URL e.g. /white-label/stgregory-hero.svg
+  loginHeadline?: string;          // Optional custom left-panel editorial headline
+  loginSubtext?: string;           // Optional custom left-panel subtext
+  hidePlatformCredit?: boolean;
 }
 
 export interface DerivedPalette {
@@ -99,3 +107,4 @@ export interface DerivedPalette {
   primaryBorder: string;
   textOnPrimary: string;
 }
+

@@ -224,6 +224,12 @@ export function useSchoolTheme() {
             raw.minimum_payment_percentage ?? DEFAULT_BRANDING.minimumPaymentPercentage,
           introConfig: nestedSettings.intro_site_config || nestedBranding.introConfig,
           admissionsConfig: nestedSettings.admissions_config || DEFAULT_ADMISSIONS_CONFIG,
+          loginHeroMode:
+            raw.branding?.loginHeroMode || (raw.tier === 2 ? 'hybrid' : 'bespoke-svg'),
+          loginShowcaseSvg: raw.branding?.loginShowcaseSvg,
+          loginHeadline: raw.branding?.loginHeadline,
+          loginSubtext: raw.branding?.loginSubtext,
+          hidePlatformCredit: raw.branding?.hidePlatformCredit ?? false,
         };
 
         startTransition(() => {
