@@ -2,10 +2,12 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useSchoolTheme, DEFAULT_INTRO_CONFIG } from '@/hooks/useSchoolTheme';
 import { IntroNavbar } from '@/components/intro/IntroNavbar';
 import { IntroFooter } from '@/components/intro/IntroFooter';
 import { ScrollReveal } from '@/components/intro/ScrollReveal';
+import { PageSkeleton } from '@/components/intro/PageSkeleton';
 import {
   MapPin,
   Phone,
@@ -18,8 +20,7 @@ import {
 } from 'lucide-react';
 
 export default function ContactPage() {
-  const { branding, palette, introConfig } = useSchoolTheme();
-  const config = introConfig || DEFAULT_INTRO_CONFIG;
+  const { branding, palette, introConfig, isLoading } = useSchoolTheme();
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
@@ -28,14 +29,19 @@ export default function ContactPage() {
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
+  if (isLoading) return <PageSkeleton />;
+
+  const config = introConfig || DEFAULT_INTRO_CONFIG;
   const primaryColor = palette.primary || branding.primaryColor;
   const textOnPrimary = palette.textOnPrimary || '#FFFFFF';
+  const contactPhone = config.contactPhone || '';
+  const contactEmail = config.contactEmail || '';
 
   const mapQuery = encodeURIComponent(
     `${branding.schoolName || ''} ${config.address || 'Nigeria'}`.trim()
   );
   const mapSrc =
-    (config as { mapEmbedUrl?: string }).mapEmbedUrl ||
+    config.mapEmbedUrl ||
     `https://maps.google.com/maps?q=${mapQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`;
 
@@ -48,57 +54,84 @@ export default function ContactPage() {
     <div className="min-h-screen flex flex-col bg-[#FBFBFD] text-slate-900">
       <IntroNavbar branding={branding} palette={palette} introConfig={config} />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-16 sm:pb-24 space-y-10 sm:space-y-12">
-        {/* Top Row: "Get In Touch" + Inline Address & Contact Info */}
+      <main className="flex-1 w-full max-w-[1540px] mx-auto px-5 sm:px-8 lg:px-12 pt-5 pb-16 sm:pb-24 space-y-8 sm:space-y-10">
+        {/* Breadcrumb Trail */}
+        <nav
+          aria-label="Breadcrumb"
+          className="text-[11px] font-medium flex items-center gap-1.5"
+          style={{ color: palette.mutedText }}
+        >
+          <Link href="/" className="hover:underline">
+            Home
+          </Link>
+          <span>/</span>
+          <span className="text-slate-900">Contact</span>
+        </nav>
+
+        {/* Top Row: "Get In Touch" + Brand-Tinted Info Cards */}
         <ScrollReveal>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            <div className="lg:col-span-5 space-y-3">
-              <h1 className="font-sans text-4xl sm:text-5xl font-semibold tracking-[-0.03em] text-slate-900">
-                Get In Touch
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+            <div className="lg:col-span-5 flex flex-col justify-center space-y-3 py-2">
+              <p
+                className="text-[11px] font-semibold uppercase tracking-widest"
+                style={{ color: palette.eyebrow }}
+              >
+                Contact & Directions
+              </p>
+              <h1 className="font-sans text-4xl sm:text-5xl font-semibold tracking-[-0.03em] text-slate-900 leading-[1.06]">
+                Get In{' '}
+                <span style={{ color: palette.eyebrow }}>Touch</span>
               </h1>
-              <p className="text-sm text-slate-500 leading-relaxed max-w-md">
+              <p
+                className="text-sm leading-relaxed max-w-md"
+                style={{ color: palette.mutedText }}
+              >
                 Have questions about admissions, campus visits, or student welfare? Reach our
                 administrative team directly — we are glad to help.
               </p>
             </div>
 
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6 lg:justify-items-end">
-              <div className="space-y-2.5 w-full max-w-xs">
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="nx-surface p-6 space-y-3">
                 <div
                   className="h-10 w-10 rounded-xl flex items-center justify-center"
-                  style={{ backgroundColor: palette.primarySubtle, color: primaryColor }}
+                  style={{ backgroundColor: palette.primarySubtle, color: palette.eyebrow }}
                 >
                   <MapPin className="w-5 h-5" />
                 </div>
                 <h2 className="text-sm font-semibold text-slate-900">Our Address</h2>
-                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                <p className="text-xs sm:text-sm leading-relaxed" style={{ color: palette.mutedText }}>
                   {config.address}
                 </p>
               </div>
 
-              <div className="space-y-2.5 w-full max-w-xs">
+              <div className="nx-surface p-6 space-y-3">
                 <div
                   className="h-10 w-10 rounded-xl flex items-center justify-center"
-                  style={{ backgroundColor: palette.primarySubtle, color: primaryColor }}
+                  style={{ backgroundColor: palette.primarySubtle, color: palette.eyebrow }}
                 >
                   <Phone className="w-5 h-5" />
                 </div>
                 <h2 className="text-sm font-semibold text-slate-900">Our Contact Info</h2>
-                <div className="space-y-1 text-xs sm:text-sm text-slate-500">
-                  <a
-                    href={`tel:${config.contactPhone.replace(/\s+/g, '')}`}
-                    className="block hover:text-slate-900 tabular-nums"
-                  >
-                    {config.contactPhone}
-                  </a>
-                  <a
-                    href={`mailto:${config.contactEmail}`}
-                    className="block hover:text-slate-900 break-all"
-                  >
-                    {config.contactEmail}
-                  </a>
+                <div className="space-y-1 text-xs sm:text-sm" style={{ color: palette.mutedText }}>
+                  {contactPhone && (
+                    <a
+                      href={`tel:${contactPhone.replace(/\s+/g, '')}`}
+                      className="block hover:text-slate-900 tabular-nums"
+                    >
+                      {contactPhone}
+                    </a>
+                  )}
+                  {contactEmail && (
+                    <a
+                      href={`mailto:${contactEmail}`}
+                      className="block hover:text-slate-900 break-all"
+                    >
+                      {contactEmail}
+                    </a>
+                  )}
                   {config.officeHours && (
-                    <p className="text-xs text-slate-400 pt-1 inline-flex items-center gap-1.5">
+                    <p className="text-xs opacity-80 pt-1 inline-flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5" /> {config.officeHours}
                     </p>
                   )}
@@ -108,8 +141,8 @@ export default function ContactPage() {
           </div>
         </ScrollReveal>
 
-        {/* Full-Width Rounded Interactive Map + Floating Glass Directions Button */}
-        <ScrollReveal delayMs={80}>
+        {/* Full-Width Rounded Interactive Map + Floating Directions Button */}
+        <ScrollReveal delayMs={70}>
           <div className="relative h-80 sm:h-105 w-full rounded-[28px] sm:rounded-[34px] overflow-hidden border border-slate-200/80 shadow-[0_22px_50px_-24px_rgba(15,23,42,0.18)] bg-slate-100">
             <iframe
               title={`${branding.schoolName} Location Map`}
@@ -123,7 +156,7 @@ export default function ContactPage() {
               href={directionsUrl}
               target="_blank"
               rel="noreferrer"
-              className="absolute bottom-5 left-5 inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-xl transition-transform duration-200 hover:-translate-y-0.5"
+              className="nx-press absolute bottom-5 left-5 inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-xl"
               style={{
                 backgroundColor: primaryColor,
                 color: textOnPrimary,
@@ -135,20 +168,23 @@ export default function ContactPage() {
           </div>
         </ScrollReveal>
 
-        {/* Inquiry Form Section (Matching Reference Bottom Grid) */}
-        <ScrollReveal delayMs={100}>
-          <section className="rounded-4xl bg-white border border-slate-200/70 shadow-xs p-7 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        {/* Inquiry Form Section */}
+        <ScrollReveal delayMs={90}>
+          <section className="nx-surface p-7 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5 space-y-3">
               <p
                 className="text-xs font-semibold uppercase tracking-widest"
-                style={{ color: primaryColor }}
+                style={{ color: palette.eyebrow }}
               >
                 Send an Inquiry
               </p>
               <h2 className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
                 Speak With Admissions
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-sm">
+              <p
+                className="text-xs sm:text-sm leading-relaxed max-w-sm"
+                style={{ color: palette.mutedText }}
+              >
                 Interested in touring the campus, transferring a ward, or confirming fee schedules?
                 Leave a message and our office will respond promptly.
               </p>
@@ -156,7 +192,7 @@ export default function ContactPage() {
 
             <div className="lg:col-span-7">
               {submitted ? (
-                <div className="rounded-2xl bg-emerald-50/80 border border-emerald-200/70 p-8 text-center space-y-3">
+                <div className="rounded-2xl bg-emerald-50/85 border border-emerald-200/70 p-8 text-center space-y-3">
                   <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
                   <h3 className="font-sans text-lg font-semibold text-slate-900">
                     Inquiry Received
@@ -174,7 +210,7 @@ export default function ContactPage() {
                       setPhone('');
                       setMessage('');
                     }}
-                    className="mt-2 px-5 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer"
+                    className="nx-press mt-2 px-5 py-2.5 rounded-2xl text-xs font-semibold cursor-pointer"
                     style={{ backgroundColor: primaryColor, color: textOnPrimary }}
                   >
                     Send Another Message
@@ -273,7 +309,7 @@ export default function ContactPage() {
 
                   <button
                     type="submit"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-xs sm:text-sm font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                    className="nx-press w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl text-xs sm:text-sm font-semibold shadow-sm cursor-pointer"
                     style={{ backgroundColor: primaryColor, color: textOnPrimary }}
                   >
                     <Send className="w-4 h-4" />

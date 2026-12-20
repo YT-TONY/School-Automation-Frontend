@@ -37,13 +37,14 @@ export default function TenantPortalLoginPage() {
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [hasAuthError, setHasAuthError] = useState(false);
 
-  // Post-login curtain slide + custom crest loading dock states
   const [transitionStage, setTransitionStage] = useState<TransitionStage>('idle');
   const [welcomeName, setWelcomeName] = useState<string>('');
   const timersRef = useRef<number[]>([]);
+  const passwordBoxRef = useRef<HTMLDivElement | null>(null);
+  const usernameBoxRef = useRef<HTMLDivElement | null>(null);
 
-  // Track failed image URLs so broken icons do not render
   const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
   const [failedHeroUrl, setFailedHeroUrl] = useState<string | null>(null);
   const [failedCustomSvgUrl, setFailedCustomSvgUrl] = useState<string | null>(null);
@@ -52,13 +53,11 @@ export default function TenantPortalLoginPage() {
   const isTier1 = branding.tier === 1;
   const isTransitioning = transitionStage !== 'idle';
 
-  // Dynamic colors pulled from tenant theme palette
   const primaryColor = palette?.primary || branding.primaryColor;
   const primaryHover = palette?.primaryHover || primaryColor;
   const textOnPrimary = palette?.textOnPrimary || '#FFFFFF';
   const accentColor = branding.accentColor || '#D97706';
 
-  // Dynamic school name, slogan, and subtext
   const schoolName = branding.schoolName || 'School Portal';
   const slogan = branding.loginHeadline || branding.motto || '';
   const subtext = branding.loginSubtext || '';
@@ -75,7 +74,6 @@ export default function TenantPortalLoginPage() {
     branding.loginShowcaseSvg && failedCustomSvgUrl !== branding.loginShowcaseSvg
   );
 
-  // Clean up animation timers if user leaves mid-transition
   useEffect(() => {
     return () => {
       timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -83,11 +81,27 @@ export default function TenantPortalLoginPage() {
     };
   }, []);
 
+  const triggerFieldShake = (targets: Array<HTMLDivElement | null>) => {
+    targets.forEach((el) => {
+      if (!el) return;
+      el.classList.remove('nx-shake');
+      // Force reflow so consecutive wrong attempts re-trigger the shake cleanly
+      void el.offsetWidth;
+      el.classList.add('nx-shake');
+    });
+  };
+
+  const clearAuthError = () => {
+    if (hasAuthError) setHasAuthError(false);
+    if (errorMessage) setErrorMessage(null);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isLoading || isTransitioning) return;
 
     setErrorMessage(null);
+    setHasAuthError(false);
     setIsLoading(true);
 
     try {
@@ -97,12 +111,16 @@ export default function TenantPortalLoginPage() {
 
       if (user.role === 'SUPER_ADMIN') {
         setErrorMessage('Use the dedicated platform admin login for Super Admin access.');
+        setHasAuthError(true);
+        triggerFieldShake([usernameBoxRef.current, passwordBoxRef.current]);
         setIsLoading(false);
         return;
       }
 
       if (isTier1 && (user.role === 'PARENT' || user.role === 'STUDENT')) {
         setErrorMessage('Student and parent accounts are not enabled on this school plan.');
+        setHasAuthError(true);
+        triggerFieldShake([usernameBoxRef.current]);
         setIsLoading(false);
         return;
       }
@@ -118,17 +136,13 @@ export default function TenantPortalLoginPage() {
       setWelcomeName(firstName);
 
       router.prefetch('/dashboard');
-
-      // Stage 1: Show checkmark briefly & slide the left 45% panel across the viewport
       setIsLoading(false);
       setTransitionStage('sliding');
 
-      // Stage 2: Bring in the centered School Crest Loading Dock
       const dockTimer = window.setTimeout(() => {
         setTransitionStage('loading');
       }, 420);
 
-      // Stage 3: Navigate smoothly
       const navTimer = window.setTimeout(() => {
         router.push('/dashboard');
       }, 1450);
@@ -139,9 +153,11 @@ export default function TenantPortalLoginPage() {
       setErrorMessage(
         error.response?.data?.detail ||
           (isTier1
-            ? 'Invalid credentials. Please check your email and password.'
-            : 'Invalid credentials. Please check your email or admission ID and password.')
+            ? 'Invalid email or password. Please try again.'
+            : 'Invalid credentials. Check your email or admission ID and password.')
       );
+      setHasAuthError(true);
+      triggerFieldShake([usernameBoxRef.current, passwordBoxRef.current]);
       setIsLoading(false);
     }
   };
@@ -161,15 +177,11 @@ export default function TenantPortalLoginPage() {
         .nixora-login-curtain.is-expanded {
           clip-path: inset(0 0% 0 0);
         }
-
-        .nixora-login-btn {
+        .nixora-login-shimmer {
           position: relative;
           overflow: hidden;
-          transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-                      box-shadow 250ms ease,
-                      filter 200ms ease;
         }
-        .nixora-login-btn::after {
+        .nixora-login-shimmer::after {
           content: '';
           position: absolute;
           inset: 0;
@@ -184,38 +196,24 @@ export default function TenantPortalLoginPage() {
           transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
           pointer-events: none;
         }
-        .nixora-login-btn:hover:not(:disabled) {
-          transform: translateY(-1px);
-          filter: brightness(1.06);
-        }
-        .nixora-login-btn:hover:not(:disabled)::after {
+        .nixora-login-shimmer:hover:not(:disabled)::after {
           transform: translateX(340%) skewX(-18deg);
         }
-        .nixora-login-btn:active:not(:disabled) {
-          transform: translateY(0px) scale(0.985);
-          filter: brightness(0.95);
-        }
-
         @media (prefers-reduced-motion: reduce) {
           .nixora-login-curtain,
-          .nixora-login-btn,
-          .nixora-login-btn::after {
+          .nixora-login-shimmer::after {
             transition-duration: 120ms;
-          }
-          .nixora-login-btn:hover:not(:disabled)::after {
-            transform: translateX(-180%) skewX(-18deg);
           }
         }
       `}</style>
 
-      {/* FULL-SCREEN CURTAIN LAYER (Shows Left 45% on Desktop Idle -> Slides to 100% on Login) */}
+      {/* FULL-SCREEN CURTAIN LAYER (Left 45% Idle -> Slides to 100% on Login) */}
       <div
         className={`nixora-login-curtain fixed inset-0 z-40 overflow-hidden ${
           isTransitioning ? 'is-expanded pointer-events-auto' : 'pointer-events-none'
         }`}
         style={{ backgroundColor: primaryColor }}
       >
-        {/* Background Layer: Campus Photo (hybrid / campus-photo modes) */}
         {heroMode !== 'bespoke-svg' && hasValidHero && (
           <Image
             src={heroShowcaseImage}
@@ -228,7 +226,6 @@ export default function TenantPortalLoginPage() {
           />
         )}
 
-        {/* Dynamic Brand Depth Gradient */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -239,7 +236,6 @@ export default function TenantPortalLoginPage() {
           }}
         />
 
-        {/* Subtle Brand Motif Texture */}
         <div
           className="absolute inset-0 opacity-[0.07] pointer-events-none"
           style={{
@@ -249,14 +245,12 @@ export default function TenantPortalLoginPage() {
           }}
         />
 
-        {/* Divider Line Along Right Edge of the 45% Idle Panel */}
         <div
           aria-hidden="true"
           className="hidden lg:block absolute top-0 bottom-0 left-[45%] w-px bg-slate-200/60 transition-opacity duration-300"
           style={{ opacity: isTransitioning ? 0 : 1 }}
         />
 
-        {/* IDLE LEFT 45% SHOWCASE CONTENT */}
         <aside
           className={`hidden lg:flex relative z-10 w-[45%] h-full flex-col justify-between p-9 xl:p-12 transition-all duration-300 ${
             isTransitioning
@@ -264,7 +258,6 @@ export default function TenantPortalLoginPage() {
               : 'opacity-100 translate-x-0 scale-100 pointer-events-auto'
           }`}
         >
-          {/* Center Focal Visual */}
           <div className="flex-1 flex flex-col items-center justify-center my-4">
             {hasValidCustomSvg ? (
               <div className="relative w-full max-w-72.5 xl:max-w-82.5 aspect-square flex items-center justify-center">
@@ -287,7 +280,6 @@ export default function TenantPortalLoginPage() {
             ) : null}
           </div>
 
-          {/* Bottom Dynamic School Slogan (Bold Italic & Raised) */}
           {(slogan || subtext) && (
             <div className="space-y-1.5 max-w-xl mb-14 xl:mb-20">
               {slogan && (
@@ -304,7 +296,6 @@ export default function TenantPortalLoginPage() {
           )}
         </aside>
 
-        {/* FULL-SCREEN CUSTOM CREST LOADING DOCK */}
         <div
           className={`absolute inset-0 z-20 flex items-center justify-center transition-all duration-500 ${
             transitionStage === 'loading'
@@ -326,7 +317,7 @@ export default function TenantPortalLoginPage() {
         </div>
       </div>
 
-      {/* RIGHT 55% PANEL: Clean White Login Form Workspace */}
+      {/* RIGHT 55% PANEL: Login Workspace */}
       <main
         className={`relative z-10 w-full lg:w-[55%] lg:ml-[45%] min-h-screen flex flex-col justify-between bg-white px-6 sm:px-12 lg:px-14 xl:px-20 py-8 sm:py-10 transition-all duration-500 ${
           isTransitioning
@@ -334,9 +325,7 @@ export default function TenantPortalLoginPage() {
             : 'opacity-100 translate-x-0'
         }`}
       >
-        {/* Centered Login Form */}
         <div className="my-auto py-8 w-full max-w-97.5 mx-auto space-y-7">
-          {/* Centered Stacked Identity: CREST -> School's Name -> Welcome */}
           <div className="flex flex-col items-center text-center space-y-3">
             <div
               className="h-20 w-20 rounded-3xl flex items-center justify-center border shrink-0 shadow-xs"
@@ -377,14 +366,17 @@ export default function TenantPortalLoginPage() {
           </div>
 
           {errorMessage && (
-            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <div
+              role="alert"
+              className="nx-shake p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
               <span>{errorMessage}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate={false}>
+            <div className="space-y-1.5" ref={usernameBoxRef}>
               <label htmlFor="login-username" className="block text-xs font-semibold text-slate-700">
                 {isTier1 ? 'Email Address' : 'Email or Admission Number'}
               </label>
@@ -393,6 +385,7 @@ export default function TenantPortalLoginPage() {
                 type={isTier1 ? 'email' : 'text'}
                 required
                 disabled={isLoading || isTransitioning}
+                aria-invalid={hasAuthError}
                 autoComplete="username"
                 placeholder={
                   isTier1
@@ -400,12 +393,17 @@ export default function TenantPortalLoginPage() {
                     : 'e.g. parent@email.com or STG/2026/001'
                 }
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm font-medium outline-none transition-all focus:bg-white focus:border-slate-400 disabled:opacity-60"
+                onChange={(e) => {
+                  setUsername(e.target.value);
+                  clearAuthError();
+                }}
+                className={`w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm font-medium outline-none transition-all focus:bg-white focus:border-slate-400 disabled:opacity-60 ${
+                  hasAuthError ? 'nx-input-error' : ''
+                }`}
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1.5" ref={passwordBoxRef}>
               <label htmlFor="login-password" className="block text-xs font-semibold text-slate-700">
                 Password
               </label>
@@ -415,17 +413,25 @@ export default function TenantPortalLoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   required
                   disabled={isLoading || isTransitioning}
+                  aria-invalid={hasAuthError}
                   autoComplete="current-password"
                   placeholder="••••••••••••"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3.5 pr-11 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm font-medium outline-none transition-all focus:bg-white focus:border-slate-400 disabled:opacity-60"
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    clearAuthError();
+                  }}
+                  className={`w-full px-4 py-3.5 pr-11 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 text-xs sm:text-sm font-medium outline-none transition-all focus:bg-white focus:border-slate-400 disabled:opacity-60 ${
+                    hasAuthError ? 'nx-input-error' : ''
+                  }`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-700 transition-colors"
+                  className={`absolute right-3.5 top-3.5 transition-colors ${
+                    hasAuthError ? 'text-rose-500 hover:text-rose-700' : 'text-slate-400 hover:text-slate-700'
+                  }`}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -461,7 +467,7 @@ export default function TenantPortalLoginPage() {
                 color: textOnPrimary,
                 boxShadow: `0 10px 24px -10px ${primaryColor}99`,
               }}
-              className="nixora-login-btn group w-full py-3.5 rounded-xl text-xs sm:text-sm font-bold tracking-wide inline-flex items-center justify-center gap-2 disabled:opacity-75 disabled:cursor-not-allowed mt-2 cursor-pointer"
+              className="nx-login-press nixora-login-shimmer group w-full py-3.5 rounded-xl text-xs sm:text-sm font-bold tracking-wide inline-flex items-center justify-center gap-2 disabled:opacity-75 disabled:cursor-not-allowed mt-2 cursor-pointer"
             >
               {isTransitioning ? (
                 <>
@@ -482,7 +488,6 @@ export default function TenantPortalLoginPage() {
             </button>
           </form>
 
-          {/* Show Scratch PIN shortcut only on Tier 1 schools */}
           {isTier1 && (
             <div className="pt-5 border-t border-slate-100 text-center">
               <p className="text-xs text-slate-500">
@@ -500,7 +505,6 @@ export default function TenantPortalLoginPage() {
           )}
         </div>
 
-        {/* Bottom Copyright + Discreet Platform Credit (Toggleable for VIP White-Label) */}
         <footer className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 text-[11px] text-slate-400">
           <span>© {new Date().getFullYear()} {schoolName}</span>
 

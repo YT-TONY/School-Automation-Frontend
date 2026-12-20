@@ -8,6 +8,8 @@ import { useSchoolTheme, DEFAULT_INTRO_CONFIG } from '@/hooks/useSchoolTheme';
 import { IntroNavbar } from '@/components/intro/IntroNavbar';
 import { IntroFooter } from '@/components/intro/IntroFooter';
 import { ScrollReveal } from '@/components/intro/ScrollReveal';
+import { PageSkeleton } from '@/components/intro/PageSkeleton';
+import { SchoolCrestFallback } from '@/components/auth/WhiteLabelShowcaseSvg';
 import {
   Target,
   Eye,
@@ -19,35 +21,17 @@ import {
   Building2,
 } from 'lucide-react';
 
-interface ExtendedAboutConfig {
-  foundedYear?: string;
-  mission?: string;
-  vision?: string;
-  aboutStats?: Array<{ value: string; label: string }>;
-  coreValues?: Array<{ title: string; description: string }>;
-  principalMessage?: {
-    name: string;
-    title: string;
-    photoUrl?: string;
-    quote: string;
-    body: string;
-  };
-  leadership?: Array<{
-    name: string;
-    role: string;
-    bio?: string;
-    photoUrl?: string;
-  }>;
-}
-
 export default function AboutPage() {
-  const { branding, palette, introConfig } = useSchoolTheme();
-  const config = introConfig || DEFAULT_INTRO_CONFIG;
-  const about = config as typeof config & ExtendedAboutConfig;
+  const { branding, palette, introConfig, isLoading } = useSchoolTheme();
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
+  if (isLoading) return <PageSkeleton />;
+
+  const config = introConfig || DEFAULT_INTRO_CONFIG;
   const primaryColor = palette.primary || branding.primaryColor;
   const textOnPrimary = palette.textOnPrimary || '#FFFFFF';
+  const heroHeadlineColor = branding.headlineColor || textOnPrimary;
+  const heroAccentColor = branding.headlineAccentColor || palette.accentText;
   const schoolName = branding.schoolName || 'School Portal';
 
   const heroImage =
@@ -55,14 +39,14 @@ export default function AboutPage() {
     config.heroImage ||
     'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&q=80&w=1800';
 
-  const stats = about.aboutStats || [
+  const stats = config.aboutStats || [
     { value: '18:1', label: 'Student–Teacher Ratio' },
     { value: '98%', label: 'Exam Credit Pass Rate' },
     { value: '14+', label: 'Clubs & Societies' },
     { value: '100%', label: 'Dedicated Faculty' },
   ];
 
-  const coreValues = about.coreValues || [
+  const coreValues = config.coreValues || [
     {
       title: 'Academic Integrity',
       description: 'Original thinking, steady preparation, and transparent evaluation at every level.',
@@ -84,13 +68,13 @@ export default function AboutPage() {
   const valueIcons = [BookOpen, ShieldCheck, Compass, Users];
 
   const missionText =
-    about.mission ||
+    config.mission ||
     'To nurture intellectual curiosity, ethical responsibility, and disciplined study habits in every learner through attentive teaching and modern learning tools.';
   const visionText =
-    about.vision ||
+    config.vision ||
     'To develop principled, capable graduates prepared to excel in higher education and contribute thoughtfully to their communities and professions.';
 
-  const principal = about.principalMessage || {
+  const principal = config.principalMessage || {
     name: 'School Leadership',
     title: 'Office of the Principal',
     quote:
@@ -99,75 +83,108 @@ export default function AboutPage() {
     body: `${schoolName} brings together dedicated teachers, structured pastoral support, and purposeful facilities so students flourish academically, socially, and personally.`,
   };
 
+  const getInitials = (name: string) =>
+    name
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((w) => w[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase();
+
   return (
     <div className="min-h-screen flex flex-col bg-[#FBFBFD] text-slate-900">
       <IntroNavbar branding={branding} palette={palette} introConfig={config} />
 
-      {/* 1. Floating Rounded Hero Card */}
-      <section className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
-        <div
-          className="relative rounded-[28px] sm:rounded-[34px] overflow-hidden px-7 sm:px-12 lg:px-16 py-16 sm:py-24 shadow-[0_24px_56px_-24px_rgba(15,23,42,0.34)]"
-          style={{ backgroundColor: primaryColor, color: textOnPrimary }}
+      <main className="flex-1 w-full max-w-[1540px] mx-auto px-5 sm:px-8 lg:px-12 pt-5 pb-16 sm:pb-20 space-y-10 sm:space-y-14">
+        {/* Breadcrumb Trail */}
+        <nav
+          aria-label="Breadcrumb"
+          className="text-[11px] font-medium flex items-center gap-1.5"
+          style={{ color: palette.mutedText }}
         >
-          {!failedImages['hero'] && (
-            <>
-              <Image
-                src={heroImage}
-                alt={schoolName}
-                fill
-                priority
-                className="object-cover opacity-35"
-                onError={() => setFailedImages((prev) => ({ ...prev, hero: true }))}
-                unoptimized
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background: `linear-gradient(120deg, ${primaryColor}E8 0%, rgba(15,23,42,0.72) 100%)`,
-                }}
-              />
-            </>
-          )}
+          <Link href="/" className="hover:underline">
+            Home
+          </Link>
+          <span>/</span>
+          <span className="text-slate-900">About</span>
+        </nav>
 
-          <div className="relative z-10 max-w-2xl space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-widest opacity-80">
-              About Our Institution
-            </p>
-            <h1 className="font-sans text-3xl sm:text-5xl font-semibold tracking-[-0.03em] leading-[1.08]">
-              Heritage, Mission & Community
-            </h1>
-            <p className="text-xs sm:text-base opacity-88 leading-relaxed">
-              Learn about the philosophy, educators, and standards guiding daily life at{' '}
-              {schoolName}.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-12 sm:space-y-16">
-        {/* 2. Foundational Story Split Card */}
+        {/* 1. Floating Rounded Hero Card */}
         <ScrollReveal>
-          <section className="rounded-4xl bg-white border border-slate-200/70 shadow-xs overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
+          <section
+            className="relative rounded-[28px] sm:rounded-[34px] overflow-hidden px-7 sm:px-12 lg:px-16 py-14 sm:py-22 shadow-[0_24px_56px_-24px_rgba(15,23,42,0.34)]"
+            style={{
+              background: `linear-gradient(135deg, ${primaryColor} 0%, ${palette.primaryHover} 100%)`,
+              color: textOnPrimary,
+            }}
+          >
+            {!failedImages['hero'] && (
+              <>
+                <Image
+                  src={heroImage}
+                  alt={schoolName}
+                  fill
+                  priority
+                  className="object-cover opacity-35"
+                  onError={() => setFailedImages((prev) => ({ ...prev, hero: true }))}
+                  unoptimized
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background: `linear-gradient(120deg, ${primaryColor}E8 0%, rgba(15,23,42,0.72) 100%)`,
+                  }}
+                />
+              </>
+            )}
+
+            <div className="relative z-10 max-w-2xl space-y-3">
+              <p className="text-[11px] font-semibold uppercase tracking-widest opacity-80">
+                About Our Institution
+              </p>
+              <h1
+                className="font-sans text-3xl sm:text-5xl font-semibold tracking-[-0.03em] leading-[1.08]"
+                style={{ color: heroHeadlineColor }}
+              >
+                Heritage, Mission &{' '}
+                <span style={{ color: heroAccentColor }}>Community</span>
+              </h1>
+              <p className="text-xs sm:text-base opacity-88 leading-relaxed">
+                Learn about the philosophy, educators, and standards guiding daily life at{' '}
+                {schoolName}.
+              </p>
+            </div>
+          </section>
+        </ScrollReveal>
+
+        {/* 2. Foundational Story Split Card */}
+        <ScrollReveal delayMs={50}>
+          <section className="nx-surface overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
             <div className="lg:col-span-6 p-8 sm:p-12 lg:p-14 space-y-5">
               <div
                 className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider"
-                style={{ color: primaryColor }}
+                style={{ color: palette.eyebrow }}
               >
                 <Building2 className="w-4 h-4" />
                 <span>
-                  {about.foundedYear ? `Established ${about.foundedYear}` : 'Our Story'}
+                  {config.foundedYear ? `Established ${config.foundedYear}` : 'Our Story'}
                 </span>
               </div>
               <h2 className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
                 Foundational Heritage
               </h2>
-              <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+              <p
+                className="text-sm sm:text-[15px] leading-relaxed"
+                style={{ color: palette.bodyText }}
+              >
                 {config.overviewStory?.body}
               </p>
               <div className="pt-2">
                 <Link
                   href="/admissions"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-semibold transition-transform hover:-translate-y-0.5"
+                  className="nx-press inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-xs font-semibold shadow-xs"
                   style={{ backgroundColor: primaryColor, color: textOnPrimary }}
                 >
                   <span>Explore Admissions</span>
@@ -188,9 +205,13 @@ export default function AboutPage() {
                 />
               ) : (
                 <div
-                  className="absolute inset-0"
-                  style={{ backgroundColor: palette.primarySubtle }}
-                />
+                  className="absolute inset-0 flex items-center justify-center"
+                  style={{
+                    background: `linear-gradient(135deg, ${primaryColor}20 0%, ${primaryColor}08 100%)`,
+                  }}
+                >
+                  <SchoolCrestFallback color={primaryColor} className="h-16 w-16 opacity-35" />
+                </div>
               )}
             </div>
           </section>
@@ -198,16 +219,19 @@ export default function AboutPage() {
 
         {/* 3. Tabular Stats Strip */}
         <ScrollReveal delayMs={60}>
-          <section className="rounded-3xl bg-white border border-slate-200/70 shadow-xs p-8 sm:p-10 grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+          <section className="nx-surface p-8 sm:p-10 grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
             {stats.map((stat, i) => (
               <div key={i} className="space-y-1.5">
                 <p
                   className="font-sans tabular-nums text-3xl sm:text-4xl font-semibold tracking-tight"
-                  style={{ color: primaryColor }}
+                  style={{ color: palette.eyebrow }}
                 >
                   {stat.value}
                 </p>
-                <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+                <p
+                  className="text-[11px] font-medium uppercase tracking-wider"
+                  style={{ color: palette.mutedText }}
+                >
                   {stat.label}
                 </p>
               </div>
@@ -218,30 +242,34 @@ export default function AboutPage() {
         {/* 4. Mission & Vision Pair */}
         <ScrollReveal delayMs={80}>
           <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="rounded-3xl bg-white border border-slate-200/70 shadow-xs p-8 space-y-4">
+            <div className="nx-surface p-8 space-y-4">
               <div
                 className="h-11 w-11 rounded-2xl flex items-center justify-center"
-                style={{ backgroundColor: palette.primarySubtle, color: primaryColor }}
+                style={{ backgroundColor: palette.primarySubtle, color: palette.eyebrow }}
               >
                 <Target className="w-5 h-5" />
               </div>
               <h2 className="font-sans text-xl font-semibold tracking-tight text-slate-900">
                 Our Mission
               </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">{missionText}</p>
+              <p className="text-sm leading-relaxed" style={{ color: palette.bodyText }}>
+                {missionText}
+              </p>
             </div>
 
-            <div className="rounded-3xl bg-white border border-slate-200/70 shadow-xs p-8 space-y-4">
+            <div className="nx-surface p-8 space-y-4">
               <div
                 className="h-11 w-11 rounded-2xl flex items-center justify-center"
-                style={{ backgroundColor: palette.primarySubtle, color: primaryColor }}
+                style={{ backgroundColor: palette.primarySubtle, color: palette.eyebrow }}
               >
                 <Eye className="w-5 h-5" />
               </div>
               <h2 className="font-sans text-xl font-semibold tracking-tight text-slate-900">
                 Our Vision
               </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">{visionText}</p>
+              <p className="text-sm leading-relaxed" style={{ color: palette.bodyText }}>
+                {visionText}
+              </p>
             </div>
           </section>
         </ScrollReveal>
@@ -252,7 +280,7 @@ export default function AboutPage() {
             <div className="space-y-1">
               <p
                 className="text-xs font-semibold uppercase tracking-widest"
-                style={{ color: primaryColor }}
+                style={{ color: palette.eyebrow }}
               >
                 What Guides Us
               </p>
@@ -267,18 +295,20 @@ export default function AboutPage() {
                 return (
                   <div
                     key={value.title}
-                    className="rounded-3xl bg-white border border-slate-200/70 shadow-xs p-6 space-y-3 transition-all duration-300 hover:-translate-y-1 hover:shadow-md"
+                    className="nx-surface nx-press p-6 space-y-3 hover:shadow-md"
                   >
                     <div
                       className="h-10 w-10 rounded-xl flex items-center justify-center"
-                      style={{ backgroundColor: palette.primarySubtle, color: primaryColor }}
+                      style={{ backgroundColor: palette.primarySubtle, color: palette.eyebrow }}
                     >
                       <Icon className="w-5 h-5" />
                     </div>
                     <h3 className="font-sans text-base font-semibold text-slate-900 tracking-tight">
                       {value.title}
                     </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">{value.description}</p>
+                    <p className="text-xs leading-relaxed" style={{ color: palette.mutedText }}>
+                      {value.description}
+                    </p>
                   </div>
                 );
               })}
@@ -288,7 +318,7 @@ export default function AboutPage() {
 
         {/* 6. Principal's Welcome & Philosophy */}
         <ScrollReveal delayMs={90}>
-          <section className="rounded-4xl bg-white border border-slate-200/70 shadow-xs p-8 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <section className="nx-surface p-8 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-4 flex flex-col items-start lg:items-center text-left lg:text-center space-y-3">
               {principal.photoUrl && !failedImages['principal'] ? (
                 <div className="relative h-28 w-28 rounded-3xl overflow-hidden bg-slate-100 shadow-sm">
@@ -306,18 +336,16 @@ export default function AboutPage() {
               ) : (
                 <div
                   className="h-24 w-24 rounded-3xl flex items-center justify-center font-sans text-2xl font-semibold"
-                  style={{ backgroundColor: palette.primarySubtle, color: primaryColor }}
+                  style={{ backgroundColor: palette.primarySubtle, color: palette.eyebrow }}
                 >
-                  {principal.name
-                    .split(' ')
-                    .map((w) => w[0])
-                    .slice(0, 2)
-                    .join('')}
+                  {getInitials(principal.name)}
                 </div>
               )}
               <div>
                 <p className="text-sm font-semibold text-slate-900">{principal.name}</p>
-                <p className="text-xs text-slate-500">{principal.title}</p>
+                <p className="text-xs" style={{ color: palette.mutedText }}>
+                  {principal.title}
+                </p>
               </div>
             </div>
 
@@ -325,19 +353,57 @@ export default function AboutPage() {
               <blockquote className="font-sans text-xl sm:text-2xl font-medium text-slate-800 leading-snug tracking-tight">
                 &ldquo;{principal.quote}&rdquo;
               </blockquote>
-              <p className="text-sm text-slate-600 leading-relaxed">{principal.body}</p>
+              <p className="text-sm leading-relaxed" style={{ color: palette.bodyText }}>
+                {principal.body}
+              </p>
             </div>
           </section>
         </ScrollReveal>
 
-        {/* 7. Optional Leadership Team (Renders automatically when configured by Tenant Admin) */}
-        {about.leadership && about.leadership.length > 0 && (
+        {/* 7. Optional Heritage Milestones (Renders when configured by Tenant Admin) */}
+        {config.milestones && config.milestones.length > 0 && (
           <ScrollReveal delayMs={80}>
             <section className="space-y-6">
               <div className="space-y-1">
                 <p
                   className="text-xs font-semibold uppercase tracking-widest"
-                  style={{ color: primaryColor }}
+                  style={{ color: palette.eyebrow }}
+                >
+                  History
+                </p>
+                <h2 className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+                  Key Milestones
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                {config.milestones.map((m) => (
+                  <div key={`${m.year}-${m.title}`} className="nx-surface p-6 space-y-2">
+                    <p
+                      className="text-lg font-semibold tabular-nums"
+                      style={{ color: palette.eyebrow }}
+                    >
+                      {m.year}
+                    </p>
+                    <h3 className="text-sm font-semibold text-slate-900">{m.title}</h3>
+                    <p className="text-xs leading-relaxed" style={{ color: palette.mutedText }}>
+                      {m.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </ScrollReveal>
+        )}
+
+        {/* 8. Optional Leadership Team (Renders when configured by Tenant Admin) */}
+        {config.leadership && config.leadership.length > 0 && (
+          <ScrollReveal delayMs={80}>
+            <section className="space-y-6">
+              <div className="space-y-1">
+                <p
+                  className="text-xs font-semibold uppercase tracking-widest"
+                  style={{ color: palette.eyebrow }}
                 >
                   Academic Leadership
                 </p>
@@ -347,45 +413,46 @@ export default function AboutPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {about.leadership.map((member) => (
-                  <div
-                    key={member.name}
-                    className="rounded-3xl bg-white border border-slate-200/70 shadow-xs overflow-hidden p-6 space-y-3"
-                  >
-                    <div className="flex items-center gap-4">
-                      {member.photoUrl ? (
-                        <Image
-                          src={member.photoUrl}
-                          alt={member.name}
-                          width={56}
-                          height={56}
-                          className="h-14 w-14 rounded-2xl object-cover shrink-0"
-                          unoptimized
-                        />
-                      ) : (
-                        <div
-                          className="h-14 w-14 rounded-2xl flex items-center justify-center text-sm font-semibold shrink-0"
-                          style={{ backgroundColor: palette.primarySubtle, color: primaryColor }}
-                        >
-                          {member.name
-                            .split(' ')
-                            .map((w) => w[0])
-                            .slice(0, 2)
-                            .join('')}
+                {config.leadership.map((member) => {
+                  const key = `leader-${member.name}`;
+                  return (
+                    <div key={member.name} className="nx-surface p-6 space-y-3">
+                      <div className="flex items-center gap-4">
+                        {member.photoUrl && !failedImages[key] ? (
+                          <Image
+                            src={member.photoUrl}
+                            alt={member.name}
+                            width={56}
+                            height={56}
+                            className="h-14 w-14 rounded-2xl object-cover shrink-0"
+                            onError={() =>
+                              setFailedImages((prev) => ({ ...prev, [key]: true }))
+                            }
+                            unoptimized
+                          />
+                        ) : (
+                          <div
+                            className="h-14 w-14 rounded-2xl flex items-center justify-center text-sm font-semibold shrink-0"
+                            style={{ backgroundColor: palette.primarySubtle, color: palette.eyebrow }}
+                          >
+                            {getInitials(member.name)}
+                          </div>
+                        )}
+                        <div>
+                          <p className="text-sm font-semibold text-slate-900">{member.name}</p>
+                          <p className="text-xs" style={{ color: palette.eyebrow }}>
+                            {member.role}
+                          </p>
                         </div>
-                      )}
-                      <div>
-                        <p className="text-sm font-semibold text-slate-900">{member.name}</p>
-                        <p className="text-xs" style={{ color: primaryColor }}>
-                          {member.role}
-                        </p>
                       </div>
+                      {member.bio && (
+                        <p className="text-xs leading-relaxed" style={{ color: palette.mutedText }}>
+                          {member.bio}
+                        </p>
+                      )}
                     </div>
-                    {member.bio && (
-                      <p className="text-xs text-slate-600 leading-relaxed">{member.bio}</p>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </section>
           </ScrollReveal>

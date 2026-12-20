@@ -7,7 +7,7 @@ import { useSchoolTheme, DEFAULT_INTRO_CONFIG } from '@/hooks/useSchoolTheme';
 import { IntroNavbar } from '@/components/intro/IntroNavbar';
 import { IntroFooter } from '@/components/intro/IntroFooter';
 import { ScrollReveal } from '@/components/intro/ScrollReveal';
-import { SchoolCrestLoader } from '@/components/ui/SchoolCrestLoader';
+import { PageSkeleton } from '@/components/intro/PageSkeleton';
 import { FeesCalculator } from '@/components/intro/FeesCalculator';
 import { AssessmentBookingForm } from '@/components/intro/AssessmentBookingForm';
 import { getMotifPatternSvg } from '@/utils/motifEngine';
@@ -49,85 +49,93 @@ export default function AdmissionsPage() {
     bookingSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-[#FBFBFD] flex items-center justify-center">
-        <SchoolCrestLoader
-          schoolName={branding.schoolName || 'School Portal'}
-          logoUrl={branding.logoUrl}
-          primaryColor={palette.primary}
-          accentColor={branding.accentColor}
-          variant="light"
-          message="Loading admissions..."
-        />
-      </div>
-    );
-  }
+  if (isLoading) return <PageSkeleton />;
 
   const config = introConfig || DEFAULT_INTRO_CONFIG;
   const primaryColor = palette.primary || branding.primaryColor;
   const textOnPrimary = palette.textOnPrimary || '#FFFFFF';
+  const heroHeadlineColor = branding.headlineColor || textOnPrimary;
+  const heroAccentColor = branding.headlineAccentColor || palette.accentText;
   const patternSvg = getMotifPatternSvg(branding.motif || 'collegiate-stripe', '#FFFFFF');
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FBFBFD] text-slate-900">
       <IntroNavbar branding={branding} palette={palette} introConfig={config} />
 
-      {/* Floating Rounded Hero Header (No Star / No Pill) */}
-      <section className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
-        <div
-          className="relative rounded-[28px] sm:rounded-[34px] overflow-hidden px-7 sm:px-12 lg:px-16 py-14 sm:py-20 shadow-[0_24px_56px_-24px_rgba(15,23,42,0.34)]"
-          style={{ backgroundColor: primaryColor, color: textOnPrimary }}
+      <main className="flex-1 w-full max-w-[1540px] mx-auto px-5 sm:px-8 lg:px-12 pt-5 pb-14 space-y-8 min-w-0">
+        {/* Breadcrumb Trail */}
+        <nav
+          aria-label="Breadcrumb"
+          className="text-[11px] font-medium flex items-center gap-1.5"
+          style={{ color: palette.mutedText }}
         >
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 opacity-[0.08] pointer-events-none"
-            style={{
-              backgroundImage: `url("${patternSvg}")`,
-              backgroundRepeat: 'repeat',
-              backgroundSize: '40px 40px',
-            }}
-          />
-          <div className="relative z-10 max-w-2xl space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-widest opacity-80 tabular-nums">
-              {admissionsConfig.isOpen
-                ? `${admissionsConfig.academicSession} Admissions Open`
-                : `${admissionsConfig.academicSession} Admissions`}
-            </p>
-            <h1 className="font-sans text-3xl sm:text-5xl font-semibold tracking-[-0.03em] leading-[1.08]">
-              Admissions, Fees & Assessment
-            </h1>
-            <p className="text-xs sm:text-base opacity-88 leading-relaxed">
-              Review transparent termly fees, check entry requirements, and schedule an entrance
-              screening appointment for your ward.
-            </p>
-          </div>
-        </div>
-      </section>
+          <Link href="/" className="hover:underline">
+            Home
+          </Link>
+          <span>/</span>
+          <span className="text-slate-900">Admissions</span>
+        </nav>
 
-      {/* Main Workspace */}
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8 w-full min-w-0">
-        {/* Existing Families / Portal Login Card */}
+        {/* Floating Rounded Hero Header */}
         <ScrollReveal>
-          <div className="bg-white/90 backdrop-blur-xl border border-slate-200/70 rounded-3xl p-6 sm:p-7 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <section
+            className="relative rounded-[28px] sm:rounded-[34px] overflow-hidden px-7 sm:px-12 lg:px-16 py-12 sm:py-18 shadow-[0_24px_56px_-24px_rgba(15,23,42,0.34)]"
+            style={{
+              background: `linear-gradient(135deg, ${primaryColor} 0%, ${palette.primaryHover} 100%)`,
+              color: textOnPrimary,
+            }}
+          >
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 opacity-[0.08] pointer-events-none"
+              style={{
+                backgroundImage: `url("${patternSvg}")`,
+                backgroundRepeat: 'repeat',
+                backgroundSize: '40px 40px',
+              }}
+            />
+            <div className="relative z-10 max-w-2xl space-y-3">
+              <p className="text-[11px] font-semibold uppercase tracking-widest opacity-80 tabular-nums">
+                {admissionsConfig.isOpen
+                  ? `${admissionsConfig.academicSession} Admissions Open`
+                  : `${admissionsConfig.academicSession} Admissions`}
+              </p>
+              <h1
+                className="font-sans text-3xl sm:text-5xl font-semibold tracking-[-0.03em] leading-[1.08]"
+                style={{ color: heroHeadlineColor }}
+              >
+                Admissions, Fees &{' '}
+                <span style={{ color: heroAccentColor }}>Assessment</span>
+              </h1>
+              <p className="text-xs sm:text-base opacity-88 leading-relaxed">
+                Review transparent termly fees, check entry requirements, and schedule an entrance
+                screening appointment for your ward.
+              </p>
+            </div>
+          </section>
+        </ScrollReveal>
+
+        {/* Existing Families / Portal Login Card */}
+        <ScrollReveal delayMs={50}>
+          <div className="nx-surface p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <p
                 className="text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: primaryColor }}
+                style={{ color: palette.eyebrow }}
               >
                 Already Enrolled?
               </p>
               <h2 className="font-sans text-lg sm:text-xl font-semibold tracking-tight text-slate-900">
                 Access the Parent, Student & Staff Portal
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 max-w-xl">
+              <p className="text-xs sm:text-sm max-w-xl" style={{ color: palette.mutedText }}>
                 Sign in to view published results, settle school fees, and download official receipts.
               </p>
             </div>
 
             <Link
               href="/login"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs font-semibold tracking-wide shrink-0 shadow-xs transition-all duration-200 hover:-translate-y-0.5"
+              className="nx-press inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs font-semibold tracking-wide shrink-0 shadow-xs"
               style={{ backgroundColor: primaryColor, color: textOnPrimary }}
             >
               <LogIn className="w-4 h-4" />
@@ -137,14 +145,14 @@ export default function AdmissionsPage() {
           </div>
         </ScrollReveal>
 
-        {/* Clean Step-by-Step Procedure (Tabular Numbers, Zero Pill Clutter) */}
+        {/* Step-by-Step Procedure */}
         <ScrollReveal delayMs={60}>
-          <section className="rounded-3xl bg-white border border-slate-200/70 shadow-xs p-6 sm:p-8 space-y-7">
+          <section className="nx-surface p-6 sm:p-8 space-y-7">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-100 pb-5">
               <div>
                 <p
                   className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5"
-                  style={{ color: primaryColor }}
+                  style={{ color: palette.eyebrow }}
                 >
                   <ClipboardList className="w-3.5 h-3.5" /> Step-by-Step Guide
                 </p>
@@ -152,7 +160,7 @@ export default function AdmissionsPage() {
                   Admission Procedure
                 </h2>
               </div>
-              <p className="text-xs sm:text-sm text-slate-500 tabular-nums">
+              <p className="text-xs sm:text-sm tabular-nums" style={{ color: palette.mutedText }}>
                 Application Fee:{' '}
                 <span className="font-semibold text-slate-900">
                   {formatNaira(admissionsConfig.applicationFormFee)}
@@ -160,11 +168,11 @@ export default function AdmissionsPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {admissionsConfig.steps.map((step) => (
                 <div
                   key={step.stepNumber}
-                  className="p-5 sm:p-6 rounded-2xl bg-[#F8FAFC] border border-slate-200/60 space-y-2.5"
+                  className="p-5 sm:p-6 rounded-2xl bg-[#F8FAFC]/90 border border-slate-200/60 space-y-2.5"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span
@@ -174,7 +182,10 @@ export default function AdmissionsPage() {
                       {String(step.stepNumber).padStart(2, '0')}
                     </span>
                     {step.timeline && (
-                      <span className="text-[11px] font-medium text-slate-500">
+                      <span
+                        className="text-[11px] font-medium"
+                        style={{ color: palette.mutedText }}
+                      >
                         {step.timeline}
                       </span>
                     )}
@@ -182,17 +193,22 @@ export default function AdmissionsPage() {
                   <h3 className="font-sans text-sm font-semibold text-slate-900 tracking-tight">
                     {step.title}
                   </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">{step.description}</p>
+                  <p className="text-xs leading-relaxed" style={{ color: palette.mutedText }}>
+                    {step.description}
+                  </p>
                 </div>
               ))}
             </div>
 
             <div className="pt-5 border-t border-slate-100 space-y-3">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <FileCheck2 className="w-4 h-4" style={{ color: primaryColor }} />
+                <FileCheck2 className="w-4 h-4" style={{ color: palette.eyebrow }} />
                 <span>Eligibility & Required Documents</span>
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed bg-[#F8FAFC] p-4 rounded-2xl border border-slate-200/60">
+              <p
+                className="text-xs sm:text-sm leading-relaxed bg-[#F8FAFC]/90 p-4 rounded-2xl border border-slate-200/60"
+                style={{ color: palette.bodyText }}
+              >
                 {admissionsConfig.ageAndEligibilityNote}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -208,7 +224,7 @@ export default function AdmissionsPage() {
         </ScrollReveal>
 
         {/* Interactive School Fees Calculator */}
-        <ScrollReveal delayMs={80}>
+        <ScrollReveal delayMs={70}>
           <FeesCalculator
             schoolName={branding.schoolName}
             admissionsConfig={admissionsConfig}
@@ -218,7 +234,7 @@ export default function AdmissionsPage() {
         </ScrollReveal>
 
         {/* Assessment & Interview Scheduling Form */}
-        <ScrollReveal delayMs={80}>
+        <ScrollReveal delayMs={70}>
           <div ref={bookingSectionRef} id="assessment-booking" className="scroll-mt-24">
             <AssessmentBookingForm
               key={selectedQuote ? `${selectedQuote.classId}-${selectedQuote.residency}` : 'default'}

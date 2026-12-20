@@ -9,6 +9,7 @@ import {
   DerivedPalette,
   AdmissionsConfig,
   IntroSiteConfig,
+  SurfaceStyle,
 } from '@/types/theme';
 
 export const DEFAULT_ADMISSIONS_CONFIG: AdmissionsConfig = {
@@ -162,6 +163,7 @@ export const DEFAULT_INTRO_CONFIG: IntroSiteConfig = {
       imageUrl:
         'https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&q=80&w=1800',
       headline: 'Character, Community and Excellence',
+      accentLastWord: true,
       subtext:
         'A disciplined learning environment where academic rigor meets mentorship and moral formation.',
       ctaLabel: 'Explore Admissions',
@@ -172,6 +174,7 @@ export const DEFAULT_INTRO_CONFIG: IntroSiteConfig = {
       imageUrl:
         'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&q=80&w=1800',
       headline: 'Modern Labs & Inspired Classrooms',
+      highlightWords: 'Inspired Classrooms',
       subtext:
         'Hands-on STEM laboratories, digital literacy studios, and small-group faculty guidance.',
       ctaLabel: 'View Academics',
@@ -182,6 +185,7 @@ export const DEFAULT_INTRO_CONFIG: IntroSiteConfig = {
       imageUrl:
         'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&q=80&w=1800',
       headline: 'Vibrant Sports, Arts & Campus Life',
+      accentLastWord: true,
       subtext:
         'Every term celebrates leadership through inter-house athletics, debate, music, and cultural showcases.',
       ctaLabel: 'See Events & Gallery',
@@ -192,6 +196,12 @@ export const DEFAULT_INTRO_CONFIG: IntroSiteConfig = {
     { id: 'act-apply', label: 'Apply', href: '/admissions' },
     { id: 'act-visit', label: 'Visit', href: '/admissions#assessment-booking' },
     { id: 'act-events', label: 'Events', href: '/events' },
+  ],
+  trustHighlights: [
+    { label: 'Academic Session', value: '2026 / 2027' },
+    { label: 'Pathways', value: 'Day & Full Boarding' },
+    { label: 'Admissions', value: 'Open for Screening' },
+    { label: 'External Exams', value: 'WAEC • NECO • BECE' },
   ],
   navLinks: [
     { label: 'About', href: '/about' },
@@ -213,7 +223,7 @@ export const DEFAULT_INTRO_CONFIG: IntroSiteConfig = {
       title: 'Who We Are',
       description: 'Our heritage, leadership, and guiding values.',
       imageUrl:
-        'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&q=80&w=900',
+        'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&q=80&w=900',
       href: '/about',
     },
     {
@@ -247,6 +257,12 @@ export const DEFAULT_INTRO_CONFIG: IntroSiteConfig = {
     attribution: 'Office of the Principal',
   },
   featureCards: [],
+  quickTermDates: [
+    { label: 'Mid-Term Break', dateLabel: 'Feb 25 – Feb 28' },
+    { label: 'PTA General Forum', dateLabel: 'Mar 6, 2027' },
+    { label: 'End-of-Term Exams', dateLabel: 'Mar 22 – Apr 2' },
+    { label: 'Next Resumption', dateLabel: 'Apr 26, 2027' },
+  ],
   events: [
     {
       id: 'evt-1',
@@ -432,6 +448,8 @@ const DEFAULT_BRANDING: SchoolBranding = {
   tier: 2,
   hasIntroWebsite: true,
   minimumPaymentPercentage: 60,
+  surfaceStyle: 'soft',
+  glassTintStrength: 'medium',
   introConfig: DEFAULT_INTRO_CONFIG,
   admissionsConfig: DEFAULT_ADMISSIONS_CONFIG,
 };
@@ -461,10 +479,24 @@ interface BackendSchoolConfigResponse {
   };
 }
 
+function buildPaletteFromBranding(b: SchoolBranding): DerivedPalette {
+  return generateDerivedPalette(b.primaryColor, {
+    accentHex: b.accentColor,
+    glassTintStrength: b.glassTintStrength,
+    headlineAccentColor: b.headlineAccentColor,
+    bodyTextColor: b.bodyTextColor,
+    mutedTextColor: b.mutedTextColor,
+    eyebrowColor: b.eyebrowColor,
+    footerTintColor: b.footerTintColor,
+    skeletonBaseColor: b.skeletonBaseColor,
+    skeletonShimmerColor: b.skeletonShimmerColor,
+  });
+}
+
 export function useSchoolTheme() {
   const [branding, setBranding] = useState<SchoolBranding>(DEFAULT_BRANDING);
   const [palette, setPalette] = useState<DerivedPalette>(() =>
-    generateDerivedPalette(DEFAULT_BRANDING.primaryColor)
+    buildPaletteFromBranding(DEFAULT_BRANDING)
   );
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [, startTransition] = useTransition();
@@ -505,9 +537,13 @@ export function useSchoolTheme() {
               heroSlides: incomingIntro.heroSlides ?? DEFAULT_INTRO_CONFIG.heroSlides,
               heroFloatingActions:
                 incomingIntro.heroFloatingActions ?? DEFAULT_INTRO_CONFIG.heroFloatingActions,
+              trustHighlights:
+                incomingIntro.trustHighlights ?? DEFAULT_INTRO_CONFIG.trustHighlights,
               navLinks: incomingIntro.navLinks ?? DEFAULT_INTRO_CONFIG.navLinks,
               pillars: incomingIntro.pillars ?? DEFAULT_INTRO_CONFIG.pillars,
               events: incomingIntro.events ?? DEFAULT_INTRO_CONFIG.events,
+              quickTermDates:
+                incomingIntro.quickTermDates ?? DEFAULT_INTRO_CONFIG.quickTermDates,
               customPages: incomingIntro.customPages ?? DEFAULT_INTRO_CONFIG.customPages,
               overviewStory: {
                 ...DEFAULT_INTRO_CONFIG.overviewStory,
@@ -542,6 +578,17 @@ export function useSchoolTheme() {
             DEFAULT_BRANDING.hasIntroWebsite,
           minimumPaymentPercentage:
             raw.minimum_payment_percentage ?? DEFAULT_BRANDING.minimumPaymentPercentage,
+          surfaceStyle: nestedBranding.surfaceStyle || DEFAULT_BRANDING.surfaceStyle,
+          glassTintStrength:
+            nestedBranding.glassTintStrength || DEFAULT_BRANDING.glassTintStrength,
+          headlineColor: nestedBranding.headlineColor,
+          headlineAccentColor: nestedBranding.headlineAccentColor,
+          bodyTextColor: nestedBranding.bodyTextColor,
+          mutedTextColor: nestedBranding.mutedTextColor,
+          eyebrowColor: nestedBranding.eyebrowColor,
+          footerTintColor: nestedBranding.footerTintColor,
+          skeletonBaseColor: nestedBranding.skeletonBaseColor,
+          skeletonShimmerColor: nestedBranding.skeletonShimmerColor,
           introConfig: mergedIntroConfig,
           admissionsConfig: nestedSettings.admissions_config || DEFAULT_ADMISSIONS_CONFIG,
           loginHeroMode:
@@ -554,12 +601,12 @@ export function useSchoolTheme() {
 
         startTransition(() => {
           setBranding(mergedBranding);
-          setPalette(generateDerivedPalette(resolvedPrimary));
+          setPalette(buildPaletteFromBranding(mergedBranding));
         });
       })
       .catch(() => {
         if (active) {
-          setPalette(generateDerivedPalette(DEFAULT_BRANDING.primaryColor));
+          setPalette(buildPaletteFromBranding(DEFAULT_BRANDING));
         }
       })
       .finally(() => {
@@ -574,20 +621,36 @@ export function useSchoolTheme() {
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
+    const activeSurface: SurfaceStyle = branding.surfaceStyle || 'soft';
+
+    root.setAttribute('data-surface', activeSurface);
     root.style.setProperty('--color-primary', palette.primary);
     root.style.setProperty('--color-primary-hover', palette.primaryHover);
     root.style.setProperty('--color-primary-subtle', palette.primarySubtle);
     root.style.setProperty('--color-primary-border', palette.primaryBorder);
     root.style.setProperty('--color-text-on-primary', palette.textOnPrimary);
+    root.style.setProperty('--color-accent', palette.accent);
+    root.style.setProperty('--color-body-text', palette.bodyText);
+    root.style.setProperty('--color-muted-text', palette.mutedText);
+    root.style.setProperty('--color-eyebrow', palette.eyebrow);
+    root.style.setProperty('--color-glass-bg', palette.glassBg);
+    root.style.setProperty('--color-glass-border', palette.glassBorder);
+    root.style.setProperty('--color-glass-shadow', palette.glassShadow);
+    root.style.setProperty('--color-footer-bg', palette.footerBg);
+    root.style.setProperty('--color-footer-surface', palette.footerSurface);
+    root.style.setProperty('--color-footer-border', palette.footerBorder);
+    root.style.setProperty('--color-skeleton-base', palette.skeletonBase);
+    root.style.setProperty('--color-skeleton-shimmer', palette.skeletonShimmer);
     root.style.setProperty(
       '--school-watermark-url',
       `url("${branding.watermarkUrl || DEFAULT_BRANDING.watermarkUrl}")`
     );
-  }, [palette, branding.watermarkUrl]);
+  }, [palette, branding.watermarkUrl, branding.surfaceStyle]);
 
   return {
     branding,
     palette,
+    surfaceStyle: branding.surfaceStyle || 'soft',
     introConfig: branding.introConfig || DEFAULT_INTRO_CONFIG,
     admissionsConfig: branding.admissionsConfig || DEFAULT_ADMISSIONS_CONFIG,
     minimumPaymentPercentage: branding.minimumPaymentPercentage ?? 60,

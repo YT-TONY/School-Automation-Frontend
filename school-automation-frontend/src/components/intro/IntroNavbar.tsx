@@ -1,12 +1,13 @@
 // src/components/intro/IntroNavbar.tsx
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { IntroSiteConfig, NavLinkItem, SchoolBranding, DerivedPalette } from '@/types/theme';
 import { SchoolCrestFallback } from '@/components/auth/WhiteLabelShowcaseSvg';
+import { ScrollProgressBar } from '@/components/intro/ScrollProgressBar';
 import { Menu, X, Phone, ChevronDown, Clock } from 'lucide-react';
 
 interface IntroNavbarProps {
@@ -24,14 +25,6 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   const primaryColor = palette.primary || branding.primaryColor || '#1E3A8A';
   const schoolName = branding.schoolName || 'School Portal';
@@ -59,19 +52,13 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
   const navLinks: NavLinkItem[] = [...baseLinks, ...extraNavPages];
 
   return (
-    <header
-      className={`sticky top-0 z-40 transition-all duration-300 ${
-        scrolled
-          ? 'bg-white/82 backdrop-blur-xl border-b border-slate-200/70 shadow-sm'
-          : 'bg-white/95 backdrop-blur-md border-b border-slate-200/50'
-      }`}
-    >
+    <header className="nx-nav-shell sticky top-0 z-40">
       {/* Slim Utility Strip */}
       <div
         className="hidden sm:block text-[11px] font-medium"
         style={{ backgroundColor: primaryColor, color: palette.textOnPrimary || '#FFFFFF' }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-8 flex items-center justify-between gap-4">
+        <div className="w-full max-w-[1540px] mx-auto px-5 sm:px-8 lg:px-12 h-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 opacity-90 truncate">
             {introConfig.officeHours && (
               <span className="inline-flex items-center gap-1.5">
@@ -100,8 +87,8 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
         </div>
       </div>
 
-      {/* Main Clean Navigation Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-6">
+      {/* Main Navigation Row */}
+      <div className="w-full max-w-[1540px] mx-auto px-5 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-6">
         <Link href="/" className="flex items-center gap-3.5 min-w-0 shrink-0 group">
           {hasValidLogo ? (
             <Image
@@ -121,19 +108,22 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
               {schoolName}
             </p>
             {branding.motto && (
-              <p className="text-[11px] text-slate-500 font-normal truncate max-w-52.5 sm:max-w-xs">
+              <p
+                className="text-[11px] font-normal truncate max-w-55 sm:max-w-xs"
+                style={{ color: palette.mutedText }}
+              >
                 {branding.motto}
               </p>
             )}
           </div>
         </Link>
 
-        {/* Desktop Links — Hairline Underline Active State (Zero Pill Boxes) */}
+        {/* Desktop Links — Hairline Underline Active Indicator */}
         <nav aria-label="Primary" className="hidden lg:flex items-center gap-7">
           <Link
             href="/"
             className="relative py-2 text-[13px] font-medium transition-colors"
-            style={{ color: pathname === '/' ? primaryColor : '#475569' }}
+            style={{ color: pathname === '/' ? palette.eyebrow : palette.mutedText }}
           >
             Home
             <span
@@ -141,7 +131,7 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
               style={{
                 backgroundColor: primaryColor,
                 opacity: pathname === '/' ? 1 : 0,
-                transform: pathname === '/' ? 'scaleX(1)' : 'scaleX(0.3)',
+                transform: pathname === '/' ? 'scaleX(1)' : 'scaleX(0.2)',
               }}
             />
           </Link>
@@ -165,7 +155,7 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
                       setOpenDropdown((prev) => (prev === item.label ? null : item.label))
                     }
                     className="relative inline-flex items-center gap-1 py-2 text-[13px] font-medium transition-colors cursor-pointer"
-                    style={{ color: isActive ? primaryColor : '#475569' }}
+                    style={{ color: isActive ? palette.eyebrow : palette.mutedText }}
                   >
                     <span>{item.label}</span>
                     <ChevronDown
@@ -178,20 +168,20 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
                       style={{
                         backgroundColor: primaryColor,
                         opacity: isActive ? 1 : 0,
-                        transform: isActive ? 'scaleX(1)' : 'scaleX(0.3)',
+                        transform: isActive ? 'scaleX(1)' : 'scaleX(0.2)',
                       }}
                     />
                   </button>
 
                   {openDropdown === item.label && (
                     <div className="absolute left-0 top-full pt-2 w-56 z-50">
-                      <div className="bg-white/90 backdrop-blur-2xl rounded-2xl border border-slate-200/70 shadow-xl shadow-slate-900/8 p-1.5">
+                      <div className="nx-dock p-1.5">
                         {item.children.map((child) => (
                           <Link
                             key={child.href}
                             href={child.href}
                             onClick={() => setOpenDropdown(null)}
-                            className="block px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-700 hover:bg-slate-100/80 hover:text-slate-900 transition-colors"
+                            className="block px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-700 hover:bg-slate-900/5 hover:text-slate-950 transition-colors"
                           >
                             {child.label}
                           </Link>
@@ -208,7 +198,7 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
                 key={item.href}
                 href={item.href}
                 className="relative py-2 text-[13px] font-medium transition-colors"
-                style={{ color: isActive ? primaryColor : '#475569' }}
+                style={{ color: isActive ? palette.eyebrow : palette.mutedText }}
               >
                 {item.label}
                 <span
@@ -216,7 +206,7 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
                   style={{
                     backgroundColor: primaryColor,
                     opacity: isActive ? 1 : 0,
-                    transform: isActive ? 'scaleX(1)' : 'scaleX(0.3)',
+                    transform: isActive ? 'scaleX(1)' : 'scaleX(0.2)',
                   }}
                 />
               </Link>
@@ -224,24 +214,26 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
           })}
         </nav>
 
-        {/* Mobile Drawer Trigger */}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label="Toggle navigation menu"
-          className="lg:hidden p-2.5 rounded-2xl bg-slate-100/80 text-slate-800 hover:bg-slate-200/70 transition-colors"
+          className="nx-press lg:hidden p-2.5 rounded-2xl bg-slate-100/80 text-slate-800"
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
-      {/* Mobile Glass Drawer */}
+      {/* Scroll Progress Hairline */}
+      <ScrollProgressBar primaryColor={primaryColor} accentColor={palette.accent} />
+
+      {/* Mobile Drawer */}
       <div
         className={`lg:hidden overflow-hidden transition-all duration-300 ease-out bg-white/95 backdrop-blur-xl ${
           mobileOpen ? 'max-h-120 border-t border-slate-100' : 'max-h-0'
         }`}
       >
-        <div className="px-4 py-4 space-y-1">
+        <div className="px-5 py-4 space-y-1">
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}

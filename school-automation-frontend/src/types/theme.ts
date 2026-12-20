@@ -6,6 +6,8 @@ export type BrandMotif =
   | 'organic-topo'
   | 'minimal-dots';
 
+export type SurfaceStyle = 'classic' | 'soft' | 'liquid-glass';
+export type GlassTintStrength = 'subtle' | 'medium' | 'vivid';
 export type LoginHeroMode = 'hybrid' | 'bespoke-svg' | 'campus-photo';
 
 export interface AdmissionStep {
@@ -65,6 +67,8 @@ export interface HeroSlide {
   imageUrl: string;
   imageAlt?: string;
   headline: string;
+  highlightWords?: string; // Optional specific phrase/letters to tint with accent color
+  accentLastWord?: boolean; // Defaults to true when highlightWords is omitted
   subtext: string;
   ctaLabel?: string;
   ctaHref?: string;
@@ -113,6 +117,11 @@ export interface SchoolEvent {
   coverImage: string;
   galleryImages?: string[];
   isFeatured?: boolean;
+}
+
+export interface QuickTermDate {
+  label: string;
+  dateLabel: string;
 }
 
 export interface SchoolLeadershipMember {
@@ -202,6 +211,7 @@ export interface IntroSiteConfig {
   carouselIntervalMs?: number;
   heroSlides?: HeroSlide[];
   heroFloatingActions?: HeroActionLink[];
+  trustHighlights?: Array<{ label: string; value: string }>;
   navLinks?: NavLinkItem[];
   pillars?: PillarCard[];
   overviewStory: {
@@ -230,6 +240,7 @@ export interface IntroSiteConfig {
     icon?: string;
   }>;
   events?: SchoolEvent[];
+  quickTermDates?: QuickTermDate[];
   customPages?: CustomPageConfig[];
   ctaBanner?: {
     title: string;
@@ -261,12 +272,24 @@ export interface SchoolBranding {
   tier: 1 | 2;
   hasIntroWebsite: boolean;
   minimumPaymentPercentage?: number;
+  // Selectable onboarding UI preset
+  surfaceStyle?: SurfaceStyle;
+  glassTintStrength?: GlassTintStrength;
+  // Granular per-tenant text & chrome overrides
+  headlineColor?: string;
+  headlineAccentColor?: string;
+  bodyTextColor?: string;
+  mutedTextColor?: string;
+  eyebrowColor?: string;
+  footerTintColor?: string;
+  skeletonBaseColor?: string;
+  skeletonShimmerColor?: string;
   introConfig?: IntroSiteConfig;
   admissionsConfig?: AdmissionsConfig;
   loginHeroMode?: LoginHeroMode;
-  loginShowcaseSvg?: string;       // Optional custom SVG URL e.g. /white-label/stgregory-hero.svg
-  loginHeadline?: string;          // Optional custom left-panel editorial headline
-  loginSubtext?: string;           // Optional custom left-panel subtext
+  loginShowcaseSvg?: string;
+  loginHeadline?: string;
+  loginSubtext?: string;
   hidePlatformCredit?: boolean;
 }
 
@@ -276,4 +299,19 @@ export interface DerivedPalette {
   primarySubtle: string;
   primaryBorder: string;
   textOnPrimary: string;
+  accent: string;
+  accentText: string;
+  bodyText: string;
+  mutedText: string;
+  eyebrow: string;
+  glassBg: string;
+  glassBorder: string;
+  glassShadow: string;
+  footerBg: string;
+  footerSurface: string;
+  footerBorder: string;
+  footerText: string;
+  footerMuted: string;
+  skeletonBase: string;
+  skeletonShimmer: string;
 }

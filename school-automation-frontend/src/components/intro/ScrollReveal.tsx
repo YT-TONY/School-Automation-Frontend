@@ -13,7 +13,7 @@ interface ScrollRevealProps {
 export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   children,
   delayMs = 0,
-  yOffset = 20,
+  yOffset = 22,
   className = '',
 }) => {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -41,7 +41,7 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -32px 0px' }
+      { threshold: 0.1, rootMargin: '0px 0px -28px 0px' }
     );
 
     observer.observe(el);
@@ -54,8 +54,10 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
       className={className}
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${yOffset}px, 0)`,
-        transition: `opacity 680ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, transform 720ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`,
+        transform: visible
+          ? 'translate3d(0, 0, 0) scale(1)'
+          : `translate3d(0, ${yOffset}px, 0) scale(0.985)`,
+        transition: `opacity 650ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms, transform 720ms cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms`,
         willChange: 'opacity, transform',
       }}
     >
