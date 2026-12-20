@@ -29,30 +29,30 @@ export const IntroFooter: React.FC<IntroFooterProps> = ({
   const extraLinks = (introConfig.customPages || []).slice(0, 4);
 
   return (
-    <footer className="mt-auto">
-      {/* Full-Width Primary CTA Band */}
+    <footer className="mt-auto bg-[#0B1426] text-slate-300">
+      {/* Floating Rounded CTA Card */}
       {showCtaBanner && introConfig.ctaBanner && (
-        <div
-          className="py-10 px-4 sm:px-6"
-          style={{
-            backgroundColor: palette.primary,
-            color: palette.textOnPrimary || '#FFFFFF',
-          }}
-        >
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-left">
-            <div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight">
+        <div className="bg-white pt-4 pb-10 px-4 sm:px-6">
+          <div
+            className="max-w-7xl mx-auto rounded-[28px] p-8 sm:p-11 flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left shadow-[0_22px_50px_-22px_rgba(15,23,42,0.35)]"
+            style={{
+              backgroundColor: palette.primary,
+              color: palette.textOnPrimary || '#FFFFFF',
+            }}
+          >
+            <div className="space-y-1.5">
+              <h2 className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight">
                 {introConfig.ctaBanner.title}
               </h2>
               {introConfig.ctaBanner.subtitle && (
-                <p className="text-xs sm:text-sm opacity-85 mt-1">
+                <p className="text-xs sm:text-sm opacity-85">
                   {introConfig.ctaBanner.subtitle}
                 </p>
               )}
             </div>
             <Link
               href={introConfig.ctaBanner.buttonHref}
-              className="inline-flex items-center gap-2 px-6 py-3 text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 border border-white/30 transition-colors shrink-0"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-xs sm:text-sm font-semibold bg-white/18 hover:bg-white/28 border border-white/25 backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 shrink-0"
             >
               <span>{introConfig.ctaBanner.buttonLabel}</span>
               <ChevronRight className="w-4 h-4" />
@@ -61,10 +61,9 @@ export const IntroFooter: React.FC<IntroFooterProps> = ({
         </div>
       )}
 
-      {/* Dark Institutional Footer */}
-      <div className="bg-[#0B172A] text-slate-300 py-14 px-4 sm:px-6">
+      {/* Clean Institutional Footer Columns */}
+      <div className="py-14 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/10">
-          {/* Identity & Contact */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
               {hasValidLogo ? (
@@ -81,7 +80,7 @@ export const IntroFooter: React.FC<IntroFooterProps> = ({
                 <SchoolCrestFallback color="#FFFFFF" className="h-11 w-11" />
               )}
               <div>
-                <p className="font-serif text-lg font-bold text-white leading-tight uppercase">
+                <p className="font-sans text-base font-semibold text-white leading-tight uppercase tracking-tight">
                   {schoolName}
                 </p>
                 {branding.motto && (
@@ -98,7 +97,7 @@ export const IntroFooter: React.FC<IntroFooterProps> = ({
                 </p>
               )}
               {introConfig.contactPhone && (
-                <p className="flex items-center gap-2">
+                <p className="flex items-center gap-2 tabular-nums">
                   <Phone className="w-4 h-4 shrink-0 text-slate-500" />
                   <span>{introConfig.contactPhone}</span>
                 </p>
@@ -112,12 +111,11 @@ export const IntroFooter: React.FC<IntroFooterProps> = ({
             </div>
           </div>
 
-          {/* Primary Links */}
           <div className="md:col-span-3 space-y-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-white">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white">
               Explore
             </p>
-            <ul className="space-y-2 text-xs">
+            <ul className="space-y-2.5 text-xs">
               <li>
                 <Link href="/" className="hover:text-white transition-colors">
                   Home
@@ -133,12 +131,11 @@ export const IntroFooter: React.FC<IntroFooterProps> = ({
             </ul>
           </div>
 
-          {/* School Pages & Admissions */}
           <div className="md:col-span-4 space-y-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-white">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white">
               Campus Pages
             </p>
-            <ul className="space-y-2 text-xs">
+            <ul className="space-y-2.5 text-xs">
               <li>
                 <Link href="/admissions" className="hover:text-white transition-colors">
                   Admissions & Fees Calculator
@@ -161,10 +158,12 @@ export const IntroFooter: React.FC<IntroFooterProps> = ({
         </div>
 
         <div className="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
-          <p>© {new Date().getFullYear()} {schoolName}. All rights reserved.</p>
+          <p className="tabular-nums">
+            © {new Date().getFullYear()} {schoolName}. All rights reserved.
+          </p>
           {!branding.hidePlatformCredit && (
             <p>
-              Powered by <span className="font-bold tracking-wide text-slate-300">NIXORA</span>
+              Powered by <span className="font-semibold tracking-wide text-slate-300">NIXORA</span>
             </p>
           )}
         </div>

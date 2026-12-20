@@ -115,6 +115,32 @@ export interface SchoolEvent {
   isFeatured?: boolean;
 }
 
+export interface SchoolLeadershipMember {
+  name: string;
+  role: string;
+  bio?: string;
+  photoUrl?: string;
+}
+
+export interface CoreValueItem {
+  title: string;
+  description: string;
+}
+
+export interface HeritageMilestone {
+  year: string;
+  title: string;
+  description: string;
+}
+
+export interface PrincipalMessage {
+  name: string;
+  title: string;
+  photoUrl?: string;
+  quote: string;
+  body: string;
+}
+
 export type PageBlock =
   | { type: 'RICH_TEXT'; heading?: string; body: string }
   | {
@@ -190,6 +216,14 @@ export interface IntroSiteConfig {
     text: string;
     attribution?: string;
   };
+  foundedYear?: string;
+  mission?: string;
+  vision?: string;
+  coreValues?: CoreValueItem[];
+  aboutStats?: Array<{ value: string; label: string }>;
+  principalMessage?: PrincipalMessage;
+  leadership?: SchoolLeadershipMember[];
+  milestones?: HeritageMilestone[];
   featureCards: Array<{
     title: string;
     description: string;
@@ -207,6 +241,7 @@ export interface IntroSiteConfig {
   contactPhone: string;
   address: string;
   officeHours?: string;
+  mapEmbedUrl?: string;
   socialLinks?: {
     facebook?: string;
     instagram?: string;

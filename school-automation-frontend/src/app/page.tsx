@@ -11,6 +11,7 @@ import { IntroNavbar } from '@/components/intro/IntroNavbar';
 import { HeroCarousel } from '@/components/intro/HeroCarousel';
 import { EventsSection } from '@/components/intro/EventsSection';
 import { IntroFooter } from '@/components/intro/IntroFooter';
+import { ScrollReveal } from '@/components/intro/ScrollReveal';
 import { ChevronRight } from 'lucide-react';
 
 export default function HomePage() {
@@ -27,7 +28,7 @@ export default function HomePage() {
 
   if (isLoading || !branding.hasIntroWebsite) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen bg-[#FBFBFD] flex items-center justify-center">
         <SchoolCrestLoader
           schoolName={branding.schoolName || 'School Portal'}
           logoUrl={branding.logoUrl}
@@ -43,7 +44,6 @@ export default function HomePage() {
   }
 
   const config = introConfig || DEFAULT_INTRO_CONFIG;
-  const accentColor = branding.accentColor || '#D97706';
 
   const slides =
     config.heroSlides && config.heroSlides.length > 0
@@ -69,11 +69,11 @@ export default function HomePage() {
   const story = config.overviewStory;
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#FBFBFD] text-slate-900">
       <IntroNavbar branding={branding} palette={palette} introConfig={config} />
 
       <main className="flex-1">
-        {/* 1. Dynamic Auto-Advancing Hero Carousel + Overlapping Action Strip */}
+        {/* 1. Floating Rounded Hero Carousel + Glass Quick-Action Dock */}
         <HeroCarousel
           branding={branding}
           palette={palette}
@@ -82,60 +82,64 @@ export default function HomePage() {
           intervalMs={config.carouselIntervalMs || 5500}
         />
 
-        {/* 2. 3-Column Pillar Cards Strip (Matches Reference Rhythm) */}
+        {/* 2. Rounded Pillar Cards With Floating Glass Caption Offset */}
         {pillars.length > 0 && (
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-12">
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-14 sm:pb-20">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-              {pillars.slice(0, 3).map((pillar) => (
-                <Link key={pillar.id} href={pillar.href} className="group block">
-                  <div className="relative h-52 sm:h-56 w-full overflow-hidden bg-slate-100">
-                    {!failedImages[pillar.id] ? (
-                      <Image
-                        src={pillar.imageUrl}
-                        alt={pillar.title}
-                        fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        onError={() =>
-                          setFailedImages((prev) => ({ ...prev, [pillar.id]: true }))
-                        }
-                        unoptimized
-                      />
-                    ) : (
-                      <div
-                        className="absolute inset-0 opacity-20"
-                        style={{ backgroundColor: palette.primary }}
-                      />
-                    )}
-                  </div>
+              {pillars.slice(0, 3).map((pillar, idx) => (
+                <ScrollReveal key={pillar.id} delayMs={idx * 90}>
+                  <Link href={pillar.href} className="group block">
+                    <div className="relative h-64 sm:h-72 w-full rounded-3xl overflow-hidden bg-slate-200 shadow-sm">
+                      {!failedImages[pillar.id] ? (
+                        <Image
+                          src={pillar.imageUrl}
+                          alt={pillar.title}
+                          fill
+                          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          onError={() =>
+                            setFailedImages((prev) => ({ ...prev, [pillar.id]: true }))
+                          }
+                          unoptimized
+                        />
+                      ) : (
+                        <div
+                          className="absolute inset-0"
+                          style={{
+                            background: `linear-gradient(135deg, ${palette.primary}30 0%, ${palette.primary}10 100%)`,
+                          }}
+                        />
+                      )}
+                    </div>
 
-                  <div className="pt-4 space-y-1">
-                    <p
-                      className="inline-flex items-center gap-1 font-serif text-base font-bold group-hover:underline"
-                      style={{ color: palette.primary }}
-                    >
-                      <span>{pillar.title}</span>
-                      <ChevronRight
-                        className="w-4 h-4 transition-transform group-hover:translate-x-0.5"
-                        style={{ color: accentColor }}
-                      />
-                    </p>
-                    {pillar.description && (
-                      <p className="text-xs text-slate-600 leading-relaxed">
-                        {pillar.description}
-                      </p>
-                    )}
-                  </div>
-                </Link>
+                    {/* Floating Text Card Coming Gently Off Photo */}
+                    <div className="relative z-10 -mt-10 mx-4 rounded-2xl bg-white/88 backdrop-blur-xl border border-white/80 shadow-[0_14px_34px_-16px_rgba(15,23,42,0.18)] p-4 sm:p-5 transition-transform duration-300 group-hover:-translate-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-sans text-base font-semibold tracking-tight text-slate-900">
+                          {pillar.title}
+                        </p>
+                        <ChevronRight
+                          className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                          style={{ color: palette.primary }}
+                        />
+                      </div>
+                      {pillar.description && (
+                        <p className="text-xs text-slate-500 leading-relaxed mt-1">
+                          {pillar.description}
+                        </p>
+                      )}
+                    </div>
+                  </Link>
+                </ScrollReveal>
               ))}
             </div>
           </section>
         )}
 
-        {/* 3. Asymmetric Editorial "Who We Are" Section */}
-        <section className="py-14 sm:py-20 bg-[#F8FAFC]">
+        {/* 3. Rounded Editorial "Who We Are" Split Showcase */}
+        <section className="py-12 sm:py-20 bg-white border-y border-slate-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <div className="lg:col-span-6">
-              <div className="relative h-72 sm:h-96 w-full overflow-hidden bg-slate-200 shadow-sm">
+            <ScrollReveal className="lg:col-span-6 relative">
+              <div className="relative h-72 sm:h-105 w-full rounded-[30px] overflow-hidden bg-slate-100 shadow-[0_22px_50px_-24px_rgba(15,23,42,0.22)]">
                 {!failedImages['story'] ? (
                   <Image
                     src={story.storyImage}
@@ -149,88 +153,82 @@ export default function HomePage() {
                   />
                 ) : (
                   <div
-                    className="absolute inset-0 opacity-15"
-                    style={{ backgroundColor: palette.primary }}
+                    className="absolute inset-0"
+                    style={{
+                      background: `linear-gradient(135deg, ${palette.primary}25 0%, ${palette.primary}08 100%)`,
+                    }}
                   />
                 )}
               </div>
-            </div>
 
-            <div className="lg:col-span-6 space-y-5 max-w-xl">
+              {/* Floating Frosted Accent Card */}
+              <div className="hidden sm:block absolute -bottom-6 right-6 max-w-57.5 rounded-2xl bg-white/82 backdrop-blur-2xl border border-white/80 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.20)] p-4">
+                <p
+                  className="text-[10px] font-semibold uppercase tracking-widest"
+                  style={{ color: palette.primary }}
+                >
+                  {branding.schoolName}
+                </p>
+                <p className="text-xs font-medium text-slate-700 mt-1 leading-snug">
+                  {branding.motto || 'Dedicated to character, scholarship, and leadership.'}
+                </p>
+              </div>
+            </ScrollReveal>
+
+            <ScrollReveal delayMs={100} className="lg:col-span-6 space-y-5 max-w-xl">
               {story.eyebrow && (
                 <p
-                  className="text-xs font-bold uppercase tracking-widest"
+                  className="text-xs font-semibold uppercase tracking-widest"
                   style={{ color: palette.primary }}
                 >
                   {story.eyebrow}
                 </p>
               )}
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-slate-900 leading-tight">
+              <h2 className="font-sans text-3xl sm:text-4xl font-semibold text-slate-900 tracking-tight leading-tight">
                 {story.title}
               </h2>
-              <div
-                className="h-0.5 w-16"
-                style={{ backgroundColor: accentColor }}
-              />
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
                 {story.body}
               </p>
               <div className="pt-2">
                 <Link
                   href={story.ctaHref || '/about'}
-                  className="inline-flex items-center gap-2 px-6 py-3 text-xs font-bold uppercase tracking-wider border transition-colors hover:bg-slate-900 hover:text-white"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-xs sm:text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 shadow-xs"
                   style={{
-                    borderColor: palette.primary,
-                    color: palette.primary,
+                    backgroundColor: palette.primary,
+                    color: palette.textOnPrimary || '#FFFFFF',
                   }}
                 >
                   <span>{story.ctaLabel || 'Learn More'}</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
+                  <ChevronRight className="w-4 h-4" />
                 </Link>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </section>
 
-        {/* 4. Mission Quote Band (Subtle Ambient Watermark + Vertical Accent Rule) */}
+        {/* 4. Mission Quote Band */}
         {config.missionQuote?.text && (
-          <section className="relative py-16 sm:py-24 px-4 sm:px-6 bg-white overflow-hidden">
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 opacity-[0.03] pointer-events-none"
-              style={{
-                backgroundImage: `url("${branding.watermarkUrl}")`,
-                backgroundRepeat: 'no-repeat',
-                backgroundPosition: 'right 10% center',
-                backgroundSize: '340px 340px',
-              }}
-            />
-
-            <div className="relative z-10 max-w-3xl mx-auto text-center space-y-6">
-              <div
-                className="h-12 w-px mx-auto"
-                style={{ backgroundColor: accentColor }}
-              />
-              <blockquote className="font-serif italic text-xl sm:text-2xl lg:text-[28px] text-slate-800 leading-relaxed">
-                &ldquo;{config.missionQuote.text}&rdquo;
-              </blockquote>
-              {config.missionQuote.attribution && (
-                <p
-                  className="text-xs font-bold uppercase tracking-widest"
-                  style={{ color: palette.primary }}
-                >
-                  — {config.missionQuote.attribution}
-                </p>
-              )}
-              <div
-                className="h-12 w-px mx-auto"
-                style={{ backgroundColor: accentColor }}
-              />
-            </div>
+          <section className="relative py-16 sm:py-24 px-4 sm:px-6 bg-[#FBFBFD] overflow-hidden">
+            <ScrollReveal className="max-w-3xl mx-auto">
+              <div className="rounded-4xl bg-white/80 backdrop-blur-xl border border-slate-200/60 shadow-[0_18px_48px_-24px_rgba(15,23,42,0.12)] px-7 sm:px-12 py-12 sm:py-16 text-center space-y-5">
+                <blockquote className="font-sans text-xl sm:text-2xl lg:text-[27px] font-medium text-slate-800 tracking-[-0.02em] leading-snug">
+                  &ldquo;{config.missionQuote.text}&rdquo;
+                </blockquote>
+                {config.missionQuote.attribution && (
+                  <p
+                    className="text-xs font-semibold uppercase tracking-widest"
+                    style={{ color: palette.primary }}
+                  >
+                    {config.missionQuote.attribution}
+                  </p>
+                )}
+              </div>
+            </ScrollReveal>
           </section>
         )}
 
-        {/* 5. News & Events Strip */}
+        {/* 5. Rounded News & Events Strip */}
         <EventsSection events={config.events || []} palette={palette} />
       </main>
 

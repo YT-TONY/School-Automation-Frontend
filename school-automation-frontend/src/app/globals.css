@@ -1,27 +1,42 @@
 @import "tailwindcss";
 
+@theme {
+  --color-primary: #1e3a8a;
+  --color-primary-hover: #172e6e;
+  --color-primary-subtle: rgba(30, 58, 138, 0.05);
+  --color-primary-border: rgba(30, 58, 138, 0.15);
+  --color-text-on-primary: #ffffff;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fbfbfd;
+  --foreground: #0f172a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-primaryHover: var(--color-primary-hover);
+  --color-primarySubtle: var(--color-primary-subtle);
+  --color-primaryBorder: var(--color-primary-border);
+  --color-textOnPrimary: var(--color-text-on-primary);
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: var(--font-playfair), Georgia, serif;
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-geist-mono), monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

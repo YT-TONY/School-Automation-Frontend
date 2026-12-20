@@ -1,7 +1,7 @@
 // src/components/intro/IntroNavbar.tsx
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -24,12 +24,19 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const primaryColor = palette.primary || branding.primaryColor || '#1E3A8A';
   const schoolName = branding.schoolName || 'School Portal';
   const hasValidLogo = Boolean(branding.logoUrl && failedLogoUrl !== branding.logoUrl);
 
-  // Merge configured navLinks with any customPages flagged showInNavbar
   const baseLinks: NavLinkItem[] = introConfig.navLinks?.length
     ? introConfig.navLinks
     : [
@@ -52,8 +59,14 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
   const navLinks: NavLinkItem[] = [...baseLinks, ...extraNavPages];
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-slate-200/80 shadow-xs">
-      {/* Slim Top Utility Strip (Matches Reference) */}
+    <header
+      className={`sticky top-0 z-40 transition-all duration-300 ${
+        scrolled
+          ? 'bg-white/82 backdrop-blur-xl border-b border-slate-200/70 shadow-sm'
+          : 'bg-white/95 backdrop-blur-md border-b border-slate-200/50'
+      }`}
+    >
+      {/* Slim Utility Strip */}
       <div
         className="hidden sm:block text-[11px] font-medium"
         style={{ backgroundColor: primaryColor, color: palette.textOnPrimary || '#FFFFFF' }}
@@ -71,7 +84,7 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
             {introConfig.contactPhone && (
               <a
                 href={`tel:${introConfig.contactPhone.replace(/\s+/g, '')}`}
-                className="inline-flex items-center gap-1.5 hover:underline"
+                className="inline-flex items-center gap-1.5 hover:underline tabular-nums"
               >
                 <Phone className="w-3 h-3" />
                 {introConfig.contactPhone}
@@ -87,46 +100,50 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
         </div>
       </div>
 
-      {/* Main White Navigation Bar */}
+      {/* Main Clean Navigation Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-6">
-        {/* School Crest & Name */}
-        <Link href="/" className="flex items-center gap-3.5 min-w-0 shrink-0">
+        <Link href="/" className="flex items-center gap-3.5 min-w-0 shrink-0 group">
           {hasValidLogo ? (
             <Image
               src={branding.logoUrl}
               alt={schoolName}
-              width={48}
-              height={48}
-              className="h-11 w-11 sm:h-12 sm:w-12 object-contain shrink-0"
+              width={44}
+              height={44}
+              className="h-10 w-10 sm:h-11 sm:w-11 object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
               onError={() => setFailedLogoUrl(branding.logoUrl)}
               unoptimized
             />
           ) : (
-            <SchoolCrestFallback color={primaryColor} className="h-11 w-11 shrink-0" />
+            <SchoolCrestFallback color={primaryColor} className="h-10 w-10 shrink-0" />
           )}
           <div className="min-w-0">
-            <p className="font-serif font-bold text-slate-900 text-base sm:text-lg leading-tight uppercase tracking-tight truncate">
+            <p className="font-sans font-semibold text-slate-900 text-sm sm:text-base leading-tight uppercase tracking-tight truncate">
               {schoolName}
             </p>
             {branding.motto && (
-              <p className="text-[11px] text-slate-500 font-medium truncate max-w-57.5 sm:max-w-xs">
+              <p className="text-[11px] text-slate-500 font-normal truncate max-w-52.5 sm:max-w-xs">
                 {branding.motto}
               </p>
             )}
           </div>
         </Link>
 
-        {/* Desktop Dynamic Navigation Links */}
-        <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
+        {/* Desktop Links — Hairline Underline Active State (Zero Pill Boxes) */}
+        <nav aria-label="Primary" className="hidden lg:flex items-center gap-7">
           <Link
             href="/"
-            className="px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors"
-            style={{
-              color: pathname === '/' ? primaryColor : '#334155',
-              backgroundColor: pathname === '/' ? palette.primarySubtle : 'transparent',
-            }}
+            className="relative py-2 text-[13px] font-medium transition-colors"
+            style={{ color: pathname === '/' ? primaryColor : '#475569' }}
           >
             Home
+            <span
+              className="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full transition-all duration-300"
+              style={{
+                backgroundColor: primaryColor,
+                opacity: pathname === '/' ? 1 : 0,
+                transform: pathname === '/' ? 'scaleX(1)' : 'scaleX(0.3)',
+              }}
+            />
           </Link>
 
           {navLinks.map((item) => {
@@ -147,25 +164,34 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
                     onClick={() =>
                       setOpenDropdown((prev) => (prev === item.label ? null : item.label))
                     }
-                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
-                    style={{
-                      color: isActive ? primaryColor : '#334155',
-                      backgroundColor: isActive ? palette.primarySubtle : 'transparent',
-                    }}
+                    className="relative inline-flex items-center gap-1 py-2 text-[13px] font-medium transition-colors cursor-pointer"
+                    style={{ color: isActive ? primaryColor : '#475569' }}
                   >
                     <span>{item.label}</span>
-                    <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 opacity-65 transition-transform duration-200 ${
+                        openDropdown === item.label ? 'rotate-180' : ''
+                      }`}
+                    />
+                    <span
+                      className="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full transition-all duration-300"
+                      style={{
+                        backgroundColor: primaryColor,
+                        opacity: isActive ? 1 : 0,
+                        transform: isActive ? 'scaleX(1)' : 'scaleX(0.3)',
+                      }}
+                    />
                   </button>
 
                   {openDropdown === item.label && (
-                    <div className="absolute left-0 top-full pt-1.5 w-52 z-50">
-                      <div className="bg-white rounded-xl border border-slate-200 shadow-lg py-1.5">
+                    <div className="absolute left-0 top-full pt-2 w-56 z-50">
+                      <div className="bg-white/90 backdrop-blur-2xl rounded-2xl border border-slate-200/70 shadow-xl shadow-slate-900/8 p-1.5">
                         {item.children.map((child) => (
                           <Link
                             key={child.href}
                             href={child.href}
                             onClick={() => setOpenDropdown(null)}
-                            className="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+                            className="block px-3.5 py-2.5 rounded-xl text-[13px] font-medium text-slate-700 hover:bg-slate-100/80 hover:text-slate-900 transition-colors"
                           >
                             {child.label}
                           </Link>
@@ -181,36 +207,45 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
               <Link
                 key={item.href}
                 href={item.href}
-                className="px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors"
-                style={{
-                  color: isActive ? primaryColor : '#334155',
-                  backgroundColor: isActive ? palette.primarySubtle : 'transparent',
-                }}
+                className="relative py-2 text-[13px] font-medium transition-colors"
+                style={{ color: isActive ? primaryColor : '#475569' }}
               >
                 {item.label}
+                <span
+                  className="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full transition-all duration-300"
+                  style={{
+                    backgroundColor: primaryColor,
+                    opacity: isActive ? 1 : 0,
+                    transform: isActive ? 'scaleX(1)' : 'scaleX(0.3)',
+                  }}
+                />
               </Link>
             );
           })}
         </nav>
 
-        {/* Mobile Menu Button */}
+        {/* Mobile Drawer Trigger */}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label="Toggle navigation menu"
-          className="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50"
+          className="lg:hidden p-2.5 rounded-2xl bg-slate-100/80 text-slate-800 hover:bg-slate-200/70 transition-colors"
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
-      {/* Mobile Dropdown Drawer */}
-      {mobileOpen && (
-        <div className="lg:hidden bg-white border-t border-slate-100 px-4 py-4 space-y-1 shadow-md">
+      {/* Mobile Glass Drawer */}
+      <div
+        className={`lg:hidden overflow-hidden transition-all duration-300 ease-out bg-white/95 backdrop-blur-xl ${
+          mobileOpen ? 'max-h-120 border-t border-slate-100' : 'max-h-0'
+        }`}
+      >
+        <div className="px-4 py-4 space-y-1">
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
-            className="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-slate-50"
+            className="block px-3.5 py-2.5 rounded-2xl text-sm font-medium text-slate-800 hover:bg-slate-100/70"
           >
             Home
           </Link>
@@ -219,7 +254,7 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
               <Link
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                className="block px-3.5 py-2.5 rounded-2xl text-sm font-medium text-slate-800 hover:bg-slate-100/70"
               >
                 {item.label}
               </Link>
@@ -228,7 +263,7 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
                   key={child.href}
                   href={child.href}
                   onClick={() => setMobileOpen(false)}
-                  className="block pl-7 pr-3 py-2 rounded-xl text-xs font-medium text-slate-500 hover:bg-slate-50"
+                  className="block pl-7 pr-3.5 py-2 rounded-2xl text-xs font-medium text-slate-500 hover:bg-slate-100/70"
                 >
                   {child.label}
                 </Link>
@@ -236,7 +271,7 @@ export const IntroNavbar: React.FC<IntroNavbarProps> = ({
             </div>
           ))}
         </div>
-      )}
+      </div>
     </header>
   );
 };

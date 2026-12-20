@@ -5,7 +5,6 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { HeroSlide, HeroActionLink, DerivedPalette, SchoolBranding } from '@/types/theme';
-import { getMotifPatternSvg } from '@/utils/motifEngine';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface HeroCarouselProps {
@@ -27,8 +26,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
   const [isPaused, setIsPaused] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
-  const safeSlides = slides.length > 0 ? slides : [];
-  const total = safeSlides.length;
+  const total = slides.length;
   const currentIndex = total > 0 ? activeIndex % total : 0;
 
   useEffect(() => {
@@ -49,25 +47,23 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
 
   if (total === 0) return null;
 
-  const currentSlide = safeSlides[currentIndex];
+  const currentSlide = slides[currentIndex];
   const primaryColor = palette.primary || branding.primaryColor || '#1E3A8A';
   const textOnPrimary = palette.textOnPrimary || '#FFFFFF';
-  const accentColor = branding.accentColor || '#D97706';
-  const patternSvg = getMotifPatternSvg(branding.motif || 'collegiate-stripe', '#FFFFFF');
 
   const goPrev = () => setActiveIndex((prev) => (prev - 1 + total) % total);
   const goNext = () => setActiveIndex((prev) => (prev + 1) % total);
 
   return (
     <section
-      className="relative w-full bg-slate-900"
+      className="relative max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-10 sm:pb-14"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       aria-label="Featured campus highlights"
     >
-      {/* Main Carousel Viewport */}
-      <div className="relative h-115 sm:h-130 lg:h-142.5 w-full overflow-hidden">
-        {safeSlides.map((slide, idx) => {
+      {/* Floating Rounded Hero Card */}
+      <div className="relative h-107.5 sm:h-125 lg:h-137.5 w-full rounded-[28px] sm:rounded-[34px] overflow-hidden shadow-[0_24px_60px_-24px_rgba(15,23,42,0.38)] bg-slate-900">
+        {slides.map((slide, idx) => {
           const isActive = idx === currentIndex;
           const imgFailed = failedImages[slide.id];
 
@@ -85,8 +81,8 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                   alt={slide.imageAlt || slide.headline}
                   fill
                   priority={idx === 0}
-                  className={`object-cover object-center transition-transform duration-6000 ease-out ${
-                    isActive ? 'scale-[1.04]' : 'scale-100'
+                  className={`object-cover object-center transition-transform duration-6500 ease-out ${
+                    isActive ? 'scale-[1.05]' : 'scale-100'
                   }`}
                   onError={() =>
                     setFailedImages((prev) => ({ ...prev, [slide.id]: true }))
@@ -96,40 +92,40 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
               ) : (
                 <div
                   className="absolute inset-0"
-                  style={{ backgroundColor: primaryColor }}
+                  style={{
+                    background: `linear-gradient(135deg, ${primaryColor} 0%, #0F172A 100%)`,
+                  }}
                 />
               )}
 
-              {/* Editorial Left-Weighted Gradient for Crisp Text Legibility */}
               <div
                 className="absolute inset-0"
                 style={{
                   background:
-                    'linear-gradient(95deg, rgba(15, 23, 42, 0.80) 0%, rgba(15, 23, 42, 0.45) 52%, rgba(15, 23, 42, 0.18) 100%)',
+                    'linear-gradient(100deg, rgba(15, 23, 42, 0.78) 0%, rgba(15, 23, 42, 0.42) 55%, rgba(15, 23, 42, 0.14) 100%)',
                 }}
               />
             </div>
           );
         })}
 
-        {/* Left-Aligned Hero Editorial Content */}
-        <div className="relative z-20 max-w-7xl mx-auto h-full px-4 sm:px-6 flex flex-col justify-center pb-16 sm:pb-12">
-          <div className="max-w-xl space-y-4">
-            <div
-              className="h-0.5 w-14 rounded-full"
-              style={{ backgroundColor: accentColor }}
-            />
-            <h1 className="font-serif text-3xl sm:text-5xl lg:text-[54px] font-bold text-white leading-[1.1] tracking-tight drop-shadow-sm">
+        {/* Crisp HIG Typography Coming Off Glass Backdrop */}
+        <div className="relative z-20 h-full px-6 sm:px-12 lg:px-16 flex flex-col justify-center pb-14 sm:pb-10">
+          <div
+            key={currentSlide.id}
+            className="max-w-xl space-y-4 transition-all duration-500"
+          >
+            <h1 className="font-sans text-3xl sm:text-5xl lg:text-[54px] font-semibold text-white leading-[1.07] tracking-[-0.03em]">
               {currentSlide.headline}
             </h1>
-            <p className="text-sm sm:text-base text-slate-100/90 leading-relaxed max-w-lg">
+            <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-md font-normal">
               {currentSlide.subtext}
             </p>
             {currentSlide.ctaLabel && currentSlide.ctaHref && (
               <div className="pt-2">
                 <Link
                   href={currentSlide.ctaHref}
-                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-sm bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-sm transition-all"
+                  className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-2xl bg-white/18 hover:bg-white/28 text-white border border-white/25 backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5"
                 >
                   <span>{currentSlide.ctaLabel}</span>
                   <ChevronRight className="w-4 h-4" />
@@ -139,28 +135,28 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
           </div>
         </div>
 
-        {/* Slide Controls (Left/Right Arrows + Subtle Progress Dots) */}
+        {/* Minimal Frosted Arrow Controls */}
         {total > 1 && (
           <>
             <button
               type="button"
               onClick={goPrev}
               aria-label="Previous slide"
-              className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-30 h-10 w-10 items-center justify-center rounded-full bg-slate-950/35 hover:bg-slate-950/60 text-white border border-white/15 backdrop-blur-sm transition-colors cursor-pointer"
+              className="hidden md:flex absolute left-5 top-1/2 -translate-y-1/2 z-30 h-10 w-10 items-center justify-center rounded-full bg-white/15 hover:bg-white/28 text-white border border-white/20 backdrop-blur-xl transition-all cursor-pointer"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={goNext}
               aria-label="Next slide"
-              className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-30 h-10 w-10 items-center justify-center rounded-full bg-slate-950/35 hover:bg-slate-950/60 text-white border border-white/15 backdrop-blur-sm transition-colors cursor-pointer"
+              className="hidden md:flex absolute right-5 top-1/2 -translate-y-1/2 z-30 h-10 w-10 items-center justify-center rounded-full bg-white/15 hover:bg-white/28 text-white border border-white/20 backdrop-blur-xl transition-all cursor-pointer"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
 
-            <div className="absolute left-4 sm:left-6 bottom-6 z-30 flex items-center gap-2">
-              {safeSlides.map((slide, idx) => (
+            <div className="absolute left-6 sm:left-12 lg:left-16 bottom-6 z-30 flex items-center gap-2">
+              {slides.map((slide, idx) => (
                 <button
                   key={slide.id}
                   type="button"
@@ -170,7 +166,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                   style={{
                     width: idx === currentIndex ? '28px' : '8px',
                     backgroundColor:
-                      idx === currentIndex ? '#FFFFFF' : 'rgba(255,255,255,0.45)',
+                      idx === currentIndex ? '#FFFFFF' : 'rgba(255,255,255,0.42)',
                   }}
                 />
               ))}
@@ -179,37 +175,23 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
         )}
       </div>
 
-      {/* Overlapping Floating Bottom-Right Action Strip (Inspired by Reference) */}
+      {/* Floating Frosted Glass Quick-Action Dock Coming Off the Hero Card */}
       {floatingActions.length > 0 && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-30">
-          <div
-            className="sm:absolute sm:right-6 sm:-bottom-8 grid grid-cols-3 shadow-xl overflow-hidden -mt-6 sm:mt-0 sm:min-w-105"
-            style={{ backgroundColor: primaryColor, color: textOnPrimary }}
-          >
-            {/* Subtle Tenant Motif Overlay */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 opacity-[0.08] pointer-events-none"
-              style={{
-                backgroundImage: `url("${patternSvg}")`,
-                backgroundRepeat: 'repeat',
-                backgroundSize: '36px 36px',
-              }}
-            />
-
+        <div className="relative z-30 -mt-8 sm:-mt-10 px-3 sm:px-8 flex justify-center sm:justify-end">
+          <div className="inline-grid grid-cols-3 w-full sm:w-auto sm:min-w-100 rounded-2xl sm:rounded-3xl bg-white/82 backdrop-blur-2xl border border-white/80 shadow-[0_20px_45px_-16px_rgba(15,23,42,0.22)] p-1.5 gap-1">
             {floatingActions.slice(0, 3).map((action, idx) => (
               <Link
                 key={action.id}
                 href={action.href}
-                className={`relative z-10 h-16 sm:h-20 px-4 sm:px-7 flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold hover:bg-black/10 transition-colors ${
-                  idx > 0 ? 'border-l border-white/15' : ''
-                }`}
+                className="h-12 sm:h-14 px-4 sm:px-6 rounded-xl sm:rounded-2xl flex items-center justify-center gap-1.5 text-xs sm:text-[13px] font-semibold transition-all duration-200 hover:-translate-y-0.5"
+                style={
+                  idx === 0
+                    ? { backgroundColor: primaryColor, color: textOnPrimary }
+                    : { color: '#0F172A' }
+                }
               >
                 <span>{action.label}</span>
-                <ChevronRight
-                  className="w-3.5 h-3.5 opacity-85"
-                  style={{ color: accentColor }}
-                />
+                <ChevronRight className="w-3.5 h-3.5 opacity-75" />
               </Link>
             ))}
           </div>
