@@ -2,28 +2,35 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import { useSchoolTheme } from '@/hooks/useSchoolTheme';
-import { IntroActionRail } from '@/components/intro/IntroActionRail';
+import { useSchoolTheme, DEFAULT_INTRO_CONFIG } from '@/hooks/useSchoolTheme';
+import { IntroNavbar } from '@/components/intro/IntroNavbar';
+import { IntroFooter } from '@/components/intro/IntroFooter';
+import { SchoolCrestLoader } from '@/components/ui/SchoolCrestLoader';
 import { FeesCalculator } from '@/components/intro/FeesCalculator';
 import { AssessmentBookingForm } from '@/components/intro/AssessmentBookingForm';
-import { QuickResultModal } from '@/components/intro/QuickResultModal';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
 import { getMotifPatternSvg } from '@/utils/motifEngine';
 import { formatNaira } from '@/utils/formatters';
 import {
   FileCheck2,
   ClipboardList,
   CheckCircle2,
-  ArrowLeft,
   Sparkles,
+  LogIn,
+  ChevronRight,
 } from 'lucide-react';
 
 export default function AdmissionsPage() {
-  const { branding, admissionsConfig, minimumPaymentPercentage, isLoading } = useSchoolTheme();
-  const [isQuickResultOpen, setIsQuickResultOpen] = useState(false);
+  const {
+    branding,
+    palette,
+    introConfig,
+    admissionsConfig,
+    minimumPaymentPercentage,
+    isLoading,
+  } = useSchoolTheme();
+
   const [selectedQuote, setSelectedQuote] = useState<{
     classId: string;
     className: string;
@@ -45,55 +52,36 @@ export default function AdmissionsPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <SchoolCrestLoader
+          schoolName={branding.schoolName || 'School Portal'}
+          logoUrl={branding.logoUrl}
+          primaryColor={palette.primary}
+          accentColor={branding.accentColor}
+          variant="light"
+          message="Loading admissions..."
+        />
       </div>
     );
   }
 
+  const config = introConfig || DEFAULT_INTRO_CONFIG;
+  const primaryColor = palette.primary || branding.primaryColor;
+  const textOnPrimary = palette.textOnPrimary || '#FFFFFF';
+  const accentColor = branding.accentColor || '#D97706';
   const patternSvg = getMotifPatternSvg(branding.motif || 'collegiate-stripe', '#FFFFFF');
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-slate-50/60">
-      {/* Top Institutional Header */}
-      <header className="border-b border-slate-200/80 bg-white/95 backdrop-blur sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3.5">
-            <Image
-              src={branding.logoUrl || '/watermarks/default_crest_watermark.svg'}
-              alt={branding.schoolName}
-              width={48}
-              height={48}
-              className="h-12 w-12 object-contain"
-              unoptimized
-            />
-            <div>
-              <h1 className="font-bold text-slate-900 text-lg leading-tight uppercase tracking-tight">
-                {branding.schoolName}
-              </h1>
-              {branding.motto && <p className="text-xs text-slate-500 font-medium">{branding.motto}</p>}
-            </div>
-          </Link>
-
-          <div className="flex items-center gap-3">
-            <Link href="/">
-              <Button variant="ghost" size="sm">
-                <ArrowLeft className="w-3.5 h-3.5" /> Home
-              </Button>
-            </Link>
-            <Button variant="outline" size="sm" onClick={() => setIsQuickResultOpen(true)}>
-              Check Result
-            </Button>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900">
+      <IntroNavbar branding={branding} palette={palette} introConfig={config} />
 
       {/* Admissions Hero Banner */}
       <section
-        className="relative overflow-hidden py-12 sm:py-16 px-4 sm:px-6 text-textOnPrimary"
-        style={{ backgroundColor: 'var(--color-primary)' }}
+        className="relative overflow-hidden py-14 sm:py-20 px-4 sm:px-6"
+        style={{ backgroundColor: primaryColor, color: textOnPrimary }}
       >
         <div
+          aria-hidden="true"
           className="absolute inset-0 opacity-[0.09] pointer-events-none"
           style={{
             backgroundImage: `url("${patternSvg}")`,
@@ -103,117 +91,149 @@ export default function AdmissionsPage() {
         />
         <div className="relative z-10 max-w-7xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-xs font-semibold">
-            <Sparkles className="w-3.5 h-3.5" />
-            {admissionsConfig.isOpen
-              ? `${admissionsConfig.academicSession} Admissions Now Open`
-              : `${admissionsConfig.academicSession} Admissions Portal`}
+            <Sparkles className="w-3.5 h-3.5" style={{ color: accentColor }} />
+            <span>
+              {admissionsConfig.isOpen
+                ? `${admissionsConfig.academicSession} Admissions Now Open`
+                : `${admissionsConfig.academicSession} Admissions`}
+            </span>
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">
+          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">
             Admissions, Fees & Entrance Assessment
-          </h2>
-          <p className="text-xs sm:text-sm text-textOnPrimary/90 max-w-2xl leading-relaxed">
+          </h1>
+          <p className="text-xs sm:text-sm opacity-90 max-w-2xl leading-relaxed">
             Explore our transparent termly fee breakdown, review entry requirements, and schedule an
             entrance screening appointment for your ward.
           </p>
         </div>
       </section>
 
-      {/* Main 2-Column Editorial Layout */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col lg:flex-row gap-8 w-full">
-        {/* Left Action Rail */}
-        <IntroActionRail onOpenQuickResult={() => setIsQuickResultOpen(true)} />
+      {/* Main Admissions Workspace */}
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8 w-full min-w-0">
+        {/* Existing Families / Portal Access Card */}
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p
+              className="text-[11px] font-bold uppercase tracking-wider"
+              style={{ color: primaryColor }}
+            >
+              Already Enrolled?
+            </p>
+            <h2 className="font-serif text-lg sm:text-xl font-bold text-slate-900">
+              Access the Parent, Student & Staff Portal
+            </h2>
+            <p className="text-xs text-slate-500 max-w-xl">
+              Sign in to view published results, settle school fees, and download official receipts.
+            </p>
+          </div>
 
-        {/* Right Admissions Workspace */}
-        <div className="flex-1 space-y-8 min-w-0">
-          {/* Dynamic Admission Process Steps */}
-          <Card className="p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
-                  <ClipboardList className="w-3.5 h-3.5" /> Step-by-Step Guide
-                </span>
-                <h3 className="text-xl font-bold text-slate-900 mt-1">Admission Procedure</h3>
-              </div>
-              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-primarySubtle text-primary border border-primaryBorder self-start sm:self-auto">
-                Application Fee: {formatNaira(admissionsConfig.applicationFormFee)}
+          <Link
+            href="/login"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs font-bold tracking-wide shrink-0 shadow-xs hover:brightness-95 transition-all"
+            style={{ backgroundColor: primaryColor, color: textOnPrimary }}
+          >
+            <LogIn className="w-4 h-4" />
+            <span>Go to Portal Login</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        {/* Dynamic Admission Process Steps */}
+        <Card className="p-6 sm:p-8 space-y-6 bg-white border border-slate-200/80">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span
+                className="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5"
+                style={{ color: primaryColor }}
+              >
+                <ClipboardList className="w-3.5 h-3.5" /> Step-by-Step Guide
               </span>
+              <h2 className="font-serif text-2xl font-bold text-slate-900 mt-1">
+                Admission Procedure
+              </h2>
             </div>
+            <span
+              className="text-xs font-semibold px-3 py-1.5 rounded-full border self-start sm:self-auto"
+              style={{
+                backgroundColor: palette.primarySubtle,
+                color: primaryColor,
+                borderColor: palette.primaryBorder,
+              }}
+            >
+              Application Fee: {formatNaira(admissionsConfig.applicationFormFee)}
+            </span>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {admissionsConfig.steps.map((step) => (
-                <div
-                  key={step.stepNumber}
-                  className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/70 space-y-2"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="h-7 w-7 rounded-lg bg-primary text-textOnPrimary text-xs font-extrabold flex items-center justify-center">
-                      {step.stepNumber}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {admissionsConfig.steps.map((step) => (
+              <div
+                key={step.stepNumber}
+                className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/70 space-y-2"
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className="h-7 w-7 rounded-lg text-xs font-extrabold flex items-center justify-center"
+                    style={{ backgroundColor: primaryColor, color: textOnPrimary }}
+                  >
+                    {step.stepNumber}
+                  </span>
+                  {step.timeline && (
+                    <span className="text-[11px] font-semibold text-slate-500 bg-white px-2.5 py-0.5 rounded-full border border-slate-200/70">
+                      {step.timeline}
                     </span>
-                    {step.timeline && (
-                      <span className="text-[11px] font-semibold text-slate-500 bg-white px-2.5 py-0.5 rounded-full border border-slate-200/70">
-                        {step.timeline}
-                      </span>
-                    )}
-                  </div>
-                  <h4 className="text-sm font-bold text-slate-900">{step.title}</h4>
-                  <p className="text-xs text-slate-600 leading-relaxed">{step.description}</p>
+                  )}
+                </div>
+                <h3 className="text-sm font-bold text-slate-900">{step.title}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{step.description}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Dynamic Eligibility & Required Credentials */}
+          <div className="pt-4 border-t border-slate-100 space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <FileCheck2 className="w-4 h-4" style={{ color: primaryColor }} />
+              <span>Eligibility & Required Documents</span>
+            </h3>
+            <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200/60">
+              {admissionsConfig.ageAndEligibilityNote}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              {admissionsConfig.requiredDocuments.map((doc, idx) => (
+                <div key={idx} className="flex items-start gap-2 text-xs text-slate-700">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span>{doc}</span>
                 </div>
               ))}
             </div>
+          </div>
+        </Card>
 
-            {/* Dynamic Eligibility & Required Credentials */}
-            <div className="pt-4 border-t border-slate-100 space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <FileCheck2 className="w-4 h-4 text-primary" /> Eligibility & Required Documents
-              </h4>
-              <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200/60">
-                {admissionsConfig.ageAndEligibilityNote}
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                {admissionsConfig.requiredDocuments.map((doc, idx) => (
-                  <div key={idx} className="flex items-start gap-2 text-xs text-slate-700">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span>{doc}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Card>
+        {/* Interactive School Fees Calculator */}
+        <FeesCalculator
+          schoolName={branding.schoolName}
+          admissionsConfig={admissionsConfig}
+          minimumPaymentPercentage={minimumPaymentPercentage}
+          onProceedToBook={handleProceedToBook}
+        />
 
-          {/* Interactive School Fees Calculator */}
-          <FeesCalculator
+        {/* Assessment & Interview Scheduling Form */}
+        <div ref={bookingSectionRef} id="assessment-booking" className="scroll-mt-24">
+          <AssessmentBookingForm
+            key={selectedQuote ? `${selectedQuote.classId}-${selectedQuote.residency}` : 'default'}
             schoolName={branding.schoolName}
             admissionsConfig={admissionsConfig}
-            minimumPaymentPercentage={minimumPaymentPercentage}
-            onProceedToBook={handleProceedToBook}
+            selectedQuote={selectedQuote}
           />
-
-          {/* Assessment & Interview Scheduling Form */}
-          <div ref={bookingSectionRef} className="scroll-mt-24">
-            <AssessmentBookingForm
-              key={selectedQuote ? `${selectedQuote.classId}-${selectedQuote.residency}` : 'default'}
-              schoolName={branding.schoolName}
-              admissionsConfig={admissionsConfig}
-              selectedQuote={selectedQuote}
-            />
-          </div>
         </div>
       </main>
 
-      {/* Institutional Footer */}
-      <footer className="bg-slate-900 text-slate-400 py-8 px-4 sm:px-6 border-t border-slate-800 text-xs">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© {new Date().getFullYear()} {branding.schoolName}. All rights reserved.</p>
-          <div className="flex items-center gap-5">
-            <Link href="/" className="hover:text-white transition-colors">Home</Link>
-            <Link href="/about" className="hover:text-white transition-colors">About</Link>
-            <Link href="/check-result" className="hover:text-white transition-colors">Check Result</Link>
-            <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
-          </div>
-        </div>
-      </footer>
-
-      <QuickResultModal isOpen={isQuickResultOpen} onClose={() => setIsQuickResultOpen(false)} />
+      <IntroFooter
+        branding={branding}
+        palette={palette}
+        introConfig={config}
+        showCtaBanner={false}
+      />
     </div>
   );
 }
